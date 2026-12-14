@@ -1,29 +1,19 @@
-# Coulomb Fluctuations Reach √(2N) with Macroscopic Electron Jumps in Positive Ions
+# Strict particle-number fluctuations for optimal finite-site Coulomb plans
 
-**Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.02` (December 13, 2026)
+**Can the particle count be three in one outcome and six in another?** For an optimal Coulomb law of mean count above one, the answer is no. The squared gap would be nine, while the bound is seven.
 
-## Abstract
+Fix finitely many distinct sites in Euclidean space of any dimension d ≥ 1. A probability law selects a subset. Each pair of occupied sites contributes the reciprocal of its distance to the cost. Minimize expected cost while keeping the occupation probability of each site fixed.
 
-We determine the sharp asymptotic scale of particle-number fluctuations in Coulomb grand-canonical optimal transport (GCOT) in every dimension $d \ge 2$, tighten the finite hyperplane bound for $d \ge 1$, and construct macroscopic consecutive electron jumps in clamped all-proton positive molecular ions in $\mathbb{R}^3$. First, any finite-cost Coulomb GCOT optimizer with mean $N > 1$ satisfies $(b-a)^2 \le a+b-2$ across supported counts, excluding every triangular pair $(\binom{j}{2},\binom{j+1}{2})$ ($j \ge 2$) and giving variance bounds $(N-1)/2$ (integer $N$) and $N/2 - 7/16$ (real $N$), both sharp in $d \ge 2$. Second, coupling an alternating backbone to arcsine-law satellites yields smooth densities whose four separate suprema satisfy $u-\ell, u-N, N-\ell \sim \sqrt{2N}$ and $\mathrm{Var}\,X \sim N/2$, closing the gap from $N^{\log 2/\log 6}$ to $\sqrt{2N}$ with constant $1$. Third, proton-dimer localization at scale $L^{8/15}$ around individual protons gives $4N$-proton ions skipping $k-1 \sim \sqrt{2N}$ bound counts (integer coordinates $O(N^{46})$), while an explicit $12$-proton ion ($L \ge 10^{60}$) achieves gap $> 0.016/L$.
+Lean proves the finite-site bounds of [Theorem 1](https://doi.org/10.5281/zenodo.25159022). Write N > 1 for the mean count. Every supported count is positive. For any two such counts a,b,
 
-## Files
-
-- `coulomb_fluctuations_S012_v1.02_ceb94550.pdf` — Preprint PDF (`20` pages, `v1.02`)
-- `coulomb_fluctuations_S012_v1.02.tex` — LaTeX source (`v1.02`)
-- `verification/coulomb_check.py`, `verification/verify.log`, `verification/SHA256SUMS` — Standalone zero-dependency Python 3 exact-rational verifier for the finite 12-proton and backbone–satellite certificates
-- `coulomb_check_blind.tar.gz`, `coulomb_check_blind.zip` — Self-contained verification archive
-
-## Reproducing the Exact-Rational Finite Checks
-
-```bash
-cd verification
-sha256sum -c SHA256SUMS
-python3 -I -B coulomb_check.py --test > actual.log && cmp actual.log verify.log
+```text
+(b−a)² ≤ a+b−2.
 ```
 
-This runs in under one second using only the Python 3.9+ standard library and reproduces `verify.log` byte-for-byte.
+This excludes every pair of consecutive triangular numbers starting with (1,3). The support diameter is at most (1+√(8N−7))/2. The variance is at most N/2−7/16 for all N > 1 and at most (N−1)/2 for integer N.
 
-## Rights
+[Statement](lean/RegistryChallenge.lean) · [Proof](lean/RegistrySolution.lean) · [Guide](lean/WHAT_TO_READ.md) · [How to verify](lean/README.md)
 
-All rights reserved.
+The comparison covers this finite-site theorem only. The general Borel setting, stronger one-dimensional rigidity, sharpness constructions, asymptotics and quantum applications are separate. The [supporting library](lean/CoulombFluctuations/Paper/Statements.lean) includes four deductions with explicit input records.
+
+Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.

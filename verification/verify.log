@@ -1,8 +1,0 @@
-SHA256 c68f4c7a484cb51f0f7f528233b60af9d2f3df2fa3d5b50a9e38d546e84e0172 coulomb_check.py
-controls PASS
-64 masks, unique optimal pair of sizes 2,4 with U = -41/12
-priced gap in [90952153234949/4800000000000000, 113690191543687/6000000000000000], doubled gap > 36/1000
-12 protons, L >= 10^60: numerical inequalities PASS, gap > 16/(1000 L)
-line 144, centers (48, 96), height 7/5: counts 72,74, priced gap >= 930710453767/750000000000000
-line 256, centers (64, 128, 192), height 27/20: counts 128,131, priced gap >= 11341022220987/8000000000000000
-PASS

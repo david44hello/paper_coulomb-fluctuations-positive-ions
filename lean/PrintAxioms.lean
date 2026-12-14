@@ -1,0 +1,32 @@
+/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
+module
+import CoulombFluctuations
+import RegistrySolution
+
+#check @CoulombPlan.strict_fluctuations
+#print axioms CoulombPlan.strict_fluctuations
+
+#print axioms CoulombFluctuations.collinear_sign_sum_contradiction
+#print axioms CoulombFluctuations.hyperplane_sweep_to_collinear_cancel
+#print axioms CoulombFluctuations.strict_bound_and_triangular_exclusion
+#print axioms CoulombFluctuations.sharp_variance_bounds_and_attainment
+#print axioms CoulombFluctuations.priced_energy_ising_identity
+#print axioms CoulombFluctuations.arcsine_cut_integral_half
+#print axioms CoulombFluctuations.backbone_window_decomposition_and_wall_bound
+#print axioms CoulombFluctuations.backbone_satellite_field_and_combined_excess
+#print axioms CoulombFluctuations.smoothing_thinning_and_asymptotic_regimes
+#print axioms CoulombFluctuations.dimer_taylor_and_ims_budget
+#print axioms CoulombFluctuations.macro_jump_chord_and_binding_criterion
+#print axioms CoulombFluctuations.quantitative_integer_coordinate_scaling
+#print axioms CoulombFluctuations.six_site_exact_weights_and_gap
+#print axioms CoulombFluctuations.twelve_proton_geometry_and_error_budget
+#print axioms CoulombFluctuations.twelve_proton_sector_and_gap_certificate
+#print axioms CoulombFluctuations.particle_vacancy_ten_proton_duality
+#print axioms CoulombFluctuations.nv_strict_fluctuation_input
+#print axioms CoulombFluctuations.nv_sharp_asymptotic_input
+#print axioms CoulombFluctuations.nv_macro_jump_input
+#print axioms CoulombFluctuations.nv_twelve_proton_quantum_input
+#print axioms CoulombFluctuations.thm_1_strict_fluctuation_and_variance
+#print axioms CoulombFluctuations.thm_2_sharp_asymptotic_constants
+#print axioms CoulombFluctuations.thm_3_macroscopic_positive_ion_jump
+#print axioms CoulombFluctuations.thm_4_twelve_proton_certificate

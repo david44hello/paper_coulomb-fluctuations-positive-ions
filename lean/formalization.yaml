@@ -1,0 +1,121 @@
+version: v0.4
+project:
+  name: Strict particle-number fluctuations for optimal finite-site Coulomb plans
+  description: >-
+    Lean proves the finite-site bounds of Theorem 1. In Euclidean space
+    of dimension d ≥ 1, fix finitely many distinct sites and a probability
+    law on their subsets. Assume that it minimizes expected Coulomb cost
+    at fixed individual occupation probabilities and that the mean count
+    N exceeds one. Every supported count is positive, and any two such
+    counts satisfy (b−a)² ≤ a+b−2. This excludes all consecutive triangular
+    pairs. The diameter is at most (1+√(8N−7))/2 and the variance is at
+    most N/2−7/16, improved to (N−1)/2 for integral N. The general Borel
+    version and smooth-density attainments are outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.OC, math.PR, math-ph]
+  msc2020: [49Q22, 60E15]
+sources:
+- title: Coulomb Fluctuations Reach √(2N) with Macroscopic Electron Jumps in Positive Ions
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25159022
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25159022
+  relationship: formalizes
+  note: >-
+    Version 1.02, Theorem 1. See the definitions in lines 196–200,
+    statement in lines 233–249 and argument in lines 313–374.
+    The comparison specializes to probability laws on subsets of
+    finitely many sites.
+- title: Grand-Canonical Optimal Transport
+  authors: [Simone Di Marino, Mathieu Lewin, Luca Nenna]
+  id: 10.1007/s00205-024-02080-x
+  type: paper
+  location: https://doi.org/10.1007/s00205-024-02080-x
+  relationship: background
+  note: >-
+    Theorem 3.15 is the source of the hyperplane exchange method and
+    the earlier bound (b−a)² ≤ a+b. The finite-site proof derives the
+    exchange inequality and rules out equality by simultaneous sweeps.
+- title: A Better Bound on the Variance
+  authors: [Rajendra Bhatia, Chandler Davis]
+  id: 10.1080/00029890.2000.12005203
+  type: paper
+  location: https://doi.org/10.1080/00029890.2000.12005203
+  relationship: independently-proves
+  note: >-
+    Lean derives the finite probability version of the endpoint
+    variance inequality by summing a quadratic inequality over the law.
+related_formalizations:
+- id: lean/CoulombFluctuations/Proofs/Section2StrictBound.lean
+  relationship: uses
+  note: >-
+    The solution imports this supporting file in the same distribution.
+    It uses the hyperplane sweep contradiction, parity, triangular
+    calculation, diameter estimate and numerical variance bounds.
+status:
+  completeness: partial
+  scope: >-
+    CoulombPlan.strict_fluctuations is the sole comparison. The proof
+    derives exchange, projection averaging, the equality case and the
+    endpoint variance estimate directly from the law and its optimality.
+    RegistryChallenge has one comparison placeholder. RegistrySolution
+    and the supporting library have no open proofs or custom axioms.
+    The 24 other mapped declarations include 16 supporting results with
+    their stated hypotheses, four abstract consistency witnesses and four
+    deductions from explicit input records. The separate supporting
+    application of Theorem 1 takes exchange and variance data as inputs.
+    The compared theorem uses none of those records.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction OpenAI Codex wrote the finite-site
+      theorem, the probability and averaging arguments, and the comparison.
+      Google Gemini wrote the supporting library, including the geometric
+      contradiction. Separate OpenAI Codex and Google Gemini sessions
+      independently checked the statement and scope. No human review is
+      claimed.
+fidelity:
+  divergences: >-
+    The finite set of sites makes support finite by construction and
+    excludes collisions. Cost is half the ordered off-diagonal sum.
+    Individual marginals encode the intensity. Quantifying over every
+    pair of positive-probability subsets gives the diameter by taking
+    extreme counts. The proof averages directions with a compactly
+    supported radial density on Euclidean space in place of normalized
+    surface measure. General Borel intensities, optimizer existence,
+    the stronger one-dimensional rigidity statement, sharpness examples,
+    asymptotics and the quantum applications are outside this comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Independent sessions compared the cost, marginal constraints,
+    optimality, signed count difference, triangular indices, diameter
+    and both variance bounds with Theorem 1 in the finite-site setting.
+alignment:
+  namespace: CoulombPlan
+  statements:
+  - source: >-
+      For any n ≥ 0 and d ≥ 1, take n distinct sites in real Euclidean
+      d-space and a nonnegative probability law on all subsets. Its
+      mean cardinality N must exceed one. For each subset the cost is
+      the sum of inverse Euclidean distances over unordered pairs of
+      distinct occupied sites. Assume expected cost is minimal over all
+      probability laws with the same occupation probability at each
+      site. Every positive-probability subset has positive cardinality.
+      For any two such subsets with counts a,b one has (b−a)² ≤ a+b−2
+      and |b−a| ≤ (1+√(8N−7))/2. For every integer j ≥ 2, a = j(j−1)/2
+      precludes b = (j+1)j/2. The count variance is at most N/2−7/16
+      and, for integer N, at most (N−1)/2.
+    lean: CoulombPlan.strict_fluctuations
+    module: RegistryChallenge
+    status: proved
