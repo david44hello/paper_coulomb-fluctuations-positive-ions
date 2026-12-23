@@ -1,0 +1,1056 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,microtype,needspace}
+\usepackage[noadjust]{cite}
+\usepackage[margin=0.93in]{geometry}
+\emergencystretch=1em
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns,arrows.meta,shapes.geometric}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\definecolor{failsK}{RGB}{204,58,52}
+\definecolor{unknownK}{RGB}{224,226,230}
+\definecolor{holdsK}{RGB}{34,139,74}
+\definecolor{priorK}{RGB}{152,202,166}
+\definecolor{archBlue}{RGB}{36,92,158}
+\definecolor{archTeal}{RGB}{20,126,118}
+\definecolor{archAmber}{RGB}{192,110,18}
+
+\hypersetup{
+  pdftitle={Coulomb Fluctuations Reach sqrt(2N) with Macroscopic Electron Jumps in Positive Ions},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newtheoremstyle{breakstyle}
+  {6pt plus 2pt minus 1pt}{6pt plus 2pt minus 1pt}
+  {\itshape}{}
+  {\bfseries}{.}
+  {\newline}{}
+\theoremstyle{breakstyle}
+\newtheorem{question}{Open Question}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\sign}{sign}
+
+\title[Sharp Coulomb Fluctuations and Positive-Ion Jumps]{Coulomb Fluctuations Reach \texorpdfstring{$\sqrt{2N}$}{sqrt(2N)} with Macroscopic Electron Jumps in Positive Ions}
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{\href{https://doi.org/10.5281/zenodo.25159023}{December 13, 2026, 15:58 UTC}\textsuperscript{1} \textperiodcentered{} \href{https://mathpreprints.org/RQCGX.SWCWU}{mathpreprints.org/RQCGX.SWCWU}}}
+\subjclass[2020]{Primary 49Q22, 81V55; Secondary 81V70, 82B05}
+\keywords{grand-canonical optimal transport, Coulomb cost, particle-number fluctuations, convexity of ground-state energy, molecular ions, strictly correlated electrons}
+
+\usepackage{enumitem}
+\begin{document}
+
+\begin{abstract}
+We determine the sharp asymptotic scale of particle-number fluctuations in Coulomb grand-canonical optimal transport (GCOT) in every dimension $d \ge 2$, tighten the finite hyperplane bound for $d \ge 1$, and construct macroscopic consecutive electron jumps in clamped all-proton positive molecular ions in $\mathbb{R}^3$. First, any finite-cost Coulomb GCOT optimizer with mean $N > 1$ satisfies $(b-a)^2 \le a+b-2$ across supported counts, excluding every triangular pair $\bigl(\binom{j}{2},\binom{j+1}{2}\bigr)$ ($j \ge 2$) and giving variance bounds $(N-1)/2$ (integer $N$) and $N/2 - 7/16$ (real $N$), both sharp in $d \ge 2$. Second, coupling an alternating backbone to arcsine-law satellites yields smooth densities whose four separate suprema satisfy $u-\ell, u-N, N-\ell \sim \sqrt{2N}$ and $\Var X \sim N/2$, closing the gap from $N^{\log 2/\log 6}$ to $\sqrt{2N}$ with constant~$1$. Third, proton-dimer localization at scale $L^{8/15}$ around individual protons gives $4N$-proton ions skipping $k-1 \sim \sqrt{2N}$ bound counts (integer coordinates $O(N^{46})$), while an explicit $12$-proton ion ($L \ge 10^{60}$) achieves gap $> 0.016/L$.\footnotemark[2]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_coulomb-fluctuations-positive-ions/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-13, 15:58 UTC} --- v1.02: \href{https://doi.org/10.5281/zenodo.25159023}{doi:10.5281/zenodo.25159023} (latest \href{https://doi.org/10.5281/zenodo.25159022}{25159022}) $\cdot$ \href{https://github.com/david44hello/paper_coulomb-fluctuations-positive-ions/tree/v1.02}{GitHub v1.02} (15:46 UTC) $\cdot$ \href{https://hexagonmath.org/2612.01736}{Hexagon 2612.01736}
+\item \textbf{2026-12-17, 22:05 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25349600}{doi:10.5281/zenodo.25349600}
+\item \textbf{2026-12-20, 13:38 UTC} --- v3: \href{https://github.com/david44hello/paper_coulomb-fluctuations-positive-ions/tree/v3}{GitHub v3}
+\item \textbf{2026-12-23, 02:55 UTC} --- v4: \href{https://doi.org/10.5281/zenodo.25451942}{doi:10.5281/zenodo.25451942} $\cdot$ \href{https://github.com/david44hello/paper_coulomb-fluctuations-positive-ions/tree/v4}{GitHub v4}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_coulomb-fluctuations-positive-ions/tree/v2.01/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000033&version=1} ). The one checked statement (the bounds of Theorem~1 for optimal laws on subsets of finitely many distinct sites) is proved unconditionally using only Lean's three standard axioms. Theorem~1 for general intensities, the sharpness of its bounds, Theorems~2, 3, and~4, Lemmas~3.1 and~3.2, and Propositions~1.1 and~4.1 are not formalized as stated.}
+\setcounter{footnote}{2}
+
+\section{Introduction and main results}\label{sec:intro}
+
+In classical and quantum Coulomb systems coupled to a particle reservoir at chemical potential $\mu$, the equilibrium particle number is governed by the lower convex envelope of the ground-state energy $N \mapsto E(N)$. A longstanding conjecture in quantum chemistry and density functional theory---prominently associated with Perdew--Parr--Levy--Balduz~\cite{PPLB82}, Parr--Yang~\cite{PY89}, and Lieb~\cite{Lie83}---asked whether $N \mapsto E(N)$ is always convex for atoms and molecules: equivalently, whether at each prescribed real mean particle number, the minimum expected energy can be achieved by mixing only the two adjacent integer counts bracketing that mean (and using that integer alone at an integer mean).
+
+In the classical strictly correlated electrons regime, Di Marino, Lewin, and Nenna~\cite{DLN25} formulated \emph{grand-canonical optimal transport} (GCOT) for the Coulomb repulsion $c(\mathcal{X}) = \sum_{\{x,y\}\subset\mathcal{X}} |x-y|^{-1}$. Using an averaged hyperplane-exchange inequality, they proved~\cite[Theorem~3.15]{DLN25} that any two counts $a, b$ in the support of a finite-cost optimizer satisfy $(b-a)^2 \le a+b$, implying a particle-number diameter of order at most $\sqrt{2N}$ at mean mass $N$, and explicitly ruled out $(1,3)$ (forcing support $\{2\}$ at mean $N=2$; \cite[arXiv p.~29]{DLN25}). In dimension $d=1$, they proved adjacent-count convexity~\cite[arXiv p.~43]{DLN25}. In higher dimensions, their multiscale six-site construction~\cite[Theorem~3.16]{DLN25} achieved diameter of order $N^{\log 2/\log 6} \approx N^{0.387}$, leaving open both the optimal growth exponent and the sharp leading constants. Building on that six-site geometry, Di Marino, Lewin, and Nenna~\cite{DLN24} disproved molecular energy convexity for six distant nuclei carrying small \emph{fractional} nuclear charges, while noting~\cite[arXiv p.~9]{DLN24} that the question for physical integer nuclear charges remained open. Lewin~\cite[\S 2.1.3, p.~373, Open Problem~2]{Lew25} reiterated the problem of classifying external potentials for which $N \mapsto E(V, N)$ is convex, explicitly separating the molecular question from the single-atom question.
+
+Subsequent public work has probed discrete and integer-charge cases: He~\cite{He26} analyzed discrete Coulomb GCOT up to five sites; Mart\'inez Gonz\'alez and Ayers~\cite{MGA26} examined counterexamples to electron-number convexity in proposed molecular anions; and Paliwal~\cite{Pal26} presented a candidate ten-proton integer-charge counterexample at seventeen electrons (negative ions) together with infinite families having many separate nonconvexities. As noted in Section~\ref{subsec:relation} below, exchanging particles and vacancies on separated single protons shows that simple positive-ion nonconvexity already follows from that ten-proton geometry; accordingly, we claim no priority for simple integer-charge nonconvexity.
+
+The present paper resolves the sharp fluctuation constants of Coulomb GCOT in both directions and establishes macroscopic consecutive electron jumps for clamped all-proton positive molecular ions; see Figure~\ref{fig:fluctuations} and Table~\ref{tab:summary} for a before-and-after overview.
+
+\begin{figure}[t]
+\centering
+\ref{fig1legend}\\[4pt]
+{\footnotesize\textbf{(a) BEFORE this paper:} Coulomb GCOT fluctuation gap~\cite{DLN25} (macroscopic all-proton jump open)}\\[2pt]
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.91\textwidth,
+  height=4.55cm,
+  xmode=log,
+  ymode=log,
+  xmin=1.35, xmax=14000,
+  ymin=0.95, ymax=260,
+  xtick={2, 10, 100, 1000, 10000},
+  xticklabels={$2$, $10$, $10^2$, $10^3$, $10^4$},
+  ytick={1, 2, 5, 10, 20, 50, 100, 200},
+  yticklabels={$1$, $2$, $5$, $10$, $20$, $50$, $100$, $200$},
+  tick label style={font=\scriptsize},
+  ylabel={Diameter\\$u - \ell$},
+  ylabel style={align=center},
+  label style={font=\footnotesize\bfseries},
+  grid=major,
+  grid style={black!10},
+  legend to name=fig1legend,
+  legend style={legend columns=2, font=\scriptsize, fill=white, draw=black!35, cells={anchor=west}, column sep=6pt, inner sep=2pt},
+  clip=false,
+]
+  \fill[unknownK!50]
+    (axis cs:3, 2.000) -- (axis cs:10, 3.186) -- (axis cs:30, 4.874) -- (axis cs:100, 7.765)
+    -- (axis cs:300, 11.878) -- (axis cs:1000, 18.924) -- (axis cs:3000, 28.946) -- (axis cs:10000, 46.117)
+    -- (axis cs:10000, 141.922) -- (axis cs:3000, 77.961) -- (axis cs:1000, 45.224) -- (axis cs:300, 25.000)
+    -- (axis cs:100, 14.651) -- (axis cs:30, 8.262) -- (axis cs:10, 5.000) -- (axis cs:3, 3.000) -- cycle;
+
+  \addplot[archBlue, dashed, line width=1.45pt, domain=1.5:10000, samples=80] {(1 + sqrt(8*x + 1))/2};
+  \addlegendentry{DLN upper: $(u{-}\ell)^2 \le u{+}\ell$~\cite{DLN25}}
+
+  \addplot[archAmber, dashdotted, line width=1.45pt, domain=3:10000, samples=60] {2 * (x/3)^0.3868528};
+  \addlegendentry{DLN multiscale lower: $\asymp N^{\log 2/\log 6}$~\cite{DLN25}}
+
+  \addlegendimage{failsK, line width=1.65pt}
+  \addlegendentry{\textbf{After:} Thm.~1 strict $(u{-}\ell)^2 \le u{+}\ell{-}2$}
+
+  \addlegendimage{holdsK, line width=1.8pt}
+  \addlegendentry{\textbf{After:} Thms.~2--3 asymptotic guide $\sqrt{2N}$}
+
+  \addplot[only marks, mark=square*, mark size=2.4pt, archAmber] coordinates {(3, 2)};
+  \addplot[only marks, mark=otimes*, mark size=2.8pt, archBlue, mark options={fill=white, line width=1.0pt}] coordinates {(2, 2)};
+
+  \draw[-{Stealth[length=3.5pt]}, archBlue, line width=0.8pt] (axis cs:2.15, 6.2) -- (axis cs:2.02, 2.55);
+  \node[font=\scriptsize, text=archBlue, anchor=south west, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (axis cs:1.55, 6.6) {$(1,3)$ excl.};
+
+  \draw[-{Stealth[length=3.5pt]}, archAmber!90!black, line width=0.8pt] (axis cs:6.8, 1.38) -- (axis cs:3.45, 1.85);
+  \node[font=\scriptsize\bfseries, text=archAmber!90!black, anchor=west, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (axis cs:7.0, 1.38) {$6$-site $(2,4)$};
+
+  \draw[-{Stealth[length=3.5pt]}, archBlue, line width=0.8pt] (axis cs:1600, 92) -- (axis cs:2200, 70);
+  \node[font=\scriptsize, text=archBlue, anchor=south east, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (axis cs:1650, 95) {$\frac{1+\sqrt{8N+1}}{2} \sim \sqrt{2N}$};
+  \node[font=\scriptsize, text=archAmber!90!black, anchor=north east] at (axis cs:10500, 26) {$\asymp N^{0.387}$};
+
+  \draw[-{Stealth[length=4.2pt]}, black!65, line width=1.0pt] (axis cs:550, 7.2) -- (axis cs:550, 22.5);
+  \node[font=\scriptsize, text=black!80, align=left, anchor=west, draw=black!45, dashed, line width=0.75pt, fill=white, fill opacity=0.95, text opacity=1, rounded corners=2pt, inner sep=2.2pt]
+    at (axis cs:92, 2.85)
+    {\textbf{OPEN before this paper:}\\[-0.5pt]
+     exponent gap ($0.387 \to 0.500$), sharp constant,\\[-0.5pt]
+     triangular pairs $(3,6),(6,10),\dots$, \& all-proton jump};
+\end{axis}
+\end{tikzpicture}
+
+\medskip
+{\footnotesize\textbf{(b) AFTER this paper:} sharp $\sqrt{2N}$ fluctuations (Thms.~1--2) \& all-proton positive-ion jumps (Thms.~3--4)}\\[2pt]
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.91\textwidth,
+  height=4.85cm,
+  xmode=log,
+  ymode=log,
+  xmin=1.35, xmax=14000,
+  ymin=0.95, ymax=260,
+  xtick={2, 10, 100, 1000, 10000},
+  xticklabels={$2$, $10$, $10^2$, $10^3$, $10^4$},
+  ytick={1, 2, 5, 10, 20, 50, 100, 200},
+  yticklabels={$1$, $2$, $5$, $10$, $20$, $50$, $100$, $200$},
+  tick label style={font=\scriptsize},
+  xlabel={Mean particle number $N$},
+  ylabel={Diameter\\$u - \ell$},
+  ylabel style={align=center},
+  label style={font=\footnotesize\bfseries},
+  grid=major,
+  grid style={black!10},
+  clip=false,
+]
+  \fill[holdsK!14]
+    (axis cs:3, 2.000) -- (axis cs:10, 3.186) -- (axis cs:30, 4.874) -- (axis cs:100, 7.765)
+    -- (axis cs:300, 11.878) -- (axis cs:1000, 18.924) -- (axis cs:3000, 28.946) -- (axis cs:10000, 46.117)
+    -- (axis cs:10000, 141.421) -- (axis cs:3000, 77.460) -- (axis cs:1000, 44.721) -- (axis cs:300, 24.495)
+    -- (axis cs:100, 14.142) -- (axis cs:30, 7.746) -- (axis cs:10, 4.472) -- (axis cs:3, 2.449) -- cycle;
+
+  \addplot[archBlue, dashed, line width=1.35pt, domain=1.5:10000, samples=80] {(1 + sqrt(8*x + 1))/2};
+  \addplot[archAmber, dashdotted, line width=1.35pt, domain=3:10000, samples=60] {2 * (x/3)^0.3868528};
+  \addplot[failsK, line width=1.5pt, domain=1.5:10000, samples=80] {(1 + sqrt(8*x - 7))/2};
+  \addplot[holdsK, line width=1.85pt, domain=3:10000, samples=80] {sqrt(2*x)};
+
+  \addplot[only marks, mark=square*, mark size=2.3pt, archAmber] coordinates {(3, 2)};
+  \addplot[only marks, mark=otimes*, mark size=2.7pt, archBlue, mark options={fill=white, line width=1.0pt}] coordinates {(2, 2)};
+  \addplot[only marks, mark=x, mark size=3.3pt, failsK, line width=1.25pt] coordinates {(4.5, 3) (8, 4) (12.5, 5)};
+
+  \draw[-{Stealth[length=4pt]}, failsK, line width=0.95pt] (axis cs:4.8, 16.0) -- (axis cs:7.6, 4.7);
+  \node[font=\scriptsize\bfseries, text=failsK, anchor=south, align=center, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.4pt, rounded corners=1.5pt]
+    at (axis cs:6.8, 17.0) {Thm.~1 excludes all\\[-1pt]$(3,6), (6,10), (10,15), \dots$};
+
+  \draw[-{Stealth[length=4.5pt]}, holdsK!90!black, line width=1.2pt] (axis cs:550, 9.2) -- (axis cs:550, 31.0);
+  \node[font=\scriptsize\bfseries, text=holdsK!85!black, anchor=west, align=left, draw=holdsK!50, line width=0.6pt, fill=white, fill opacity=0.94, text opacity=1, inner sep=2.2pt, rounded corners=2pt]
+    at (axis cs:105, 3.0) {Gap closed to exact const.~$1$ (asymptotic):\\[-1pt]Thm.~2: $\sup(u{-}\ell) \sim \sqrt{2N}$, $\sup\operatorname{Var} X \sim N/2$\\[-1pt]Thm.~3: $4N$-proton ion skips $k{-}1 \sim \sqrt{2N}$};
+
+  \draw[-{Stealth[length=3.5pt]}, archAmber!90!black, line width=0.8pt] (axis cs:5.8, 1.38) -- (axis cs:3.45, 1.85);
+  \node[font=\scriptsize\bfseries, text=archAmber!90!black, anchor=west, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (axis cs:6.0, 1.38) {Thm.~4: $12$-proton $(2,4)$};
+
+  \draw[-{Stealth[length=3.5pt]}, failsK, line width=0.85pt] (axis cs:1350, 92) -- (axis cs:1900, 65);
+  \node[font=\scriptsize\bfseries, text=failsK, anchor=south east, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (axis cs:1450, 94) {Thm.~1: $\frac{1+\sqrt{8N-7}}{2}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Before-and-after comparison of maximal particle-number diameter $u - \ell$ in grand-canonical Coulomb optimal transport and clamped all-proton molecular ions on identical log--log axes (shared legend above panel~(a)). \textbf{(a) Before this paper:} Di Marino, Lewin, and Nenna~\cite{DLN25} proved $(u-\ell)^2 \le u+\ell$ (dashed blue), excluded $(1,3)$, and constructed multiscale examples of order $N^{\log 2/\log 6} \approx N^{0.387}$ (dash-dotted amber), leaving a wide exponent gap (gray) and macroscopic integer-charge jumps open. \textbf{(b) After this paper:} every prior curve and marker remains in place, while Theorem~\ref{thm:strict-bound} sharpens the worst-case asymmetric upper bound to $(1+\sqrt{8N-7})/2$ (crimson) and uniformly excludes all symmetric triangular midpoint pairs $(\binom{j}{2},\binom{j+1}{2})$ for $j \ge 3$ via $k^2 \le 2N-2$ (since $u+\ell = 2N$ at the midpoint; red $\times$). The solid green curve $\sqrt{2N}$ serves as an asymptotic guide (not a finite-$N$ attainment or a quantum upper bound): Theorem~\ref{thm:sharp-constants} closes the classical gap to $\sup(u-\ell) \sim \sqrt{2N}$ for all large real $N$, Theorem~\ref{thm:macro-jump} realizes single skips of $k-1 \sim \sqrt{2N}$ consecutive bound electron counts in $4N$-proton positive ions, and Theorem~\ref{thm:twelve-protons} certifies the explicit $12$-proton $(2,4)$ jump at $N = 3$.}
+\label{fig:fluctuations}
+\end{figure}
+
+\subsection{Main results}\label{subsec:results}
+
+Let $\rho$ be a finite nonnegative Borel measure on $\mathbb{R}^d$, $d \ge 1$, of total mass $N > 1$. A \emph{grand-canonical plan} with intensity $\rho$ is a probability law $\mathbb{P}$ on finite point configurations (finite counting measures) $\mathcal{X}$ in $\mathbb{R}^d$ (including the empty configuration) such that $\mathbb{E}\sum_{x\in\mathcal{X}} \delta_x = \rho$. Write $X = |\mathcal{X}|$, so $\mathbb{E} X = N$, and define the Coulomb cost
+\[
+  c(\mathcal{X}) \;=\; \sum_{\{x,y\}\subset\mathcal{X}} \frac{1}{|x-y|}
+\]
+(counting unordered pairs, equal to $+\infty$ on collisions and $0$ for $|\mathcal{X}| \le 1$). The \emph{particle-number support} of a plan is the set of integers $n \ge 0$ with $\Pr(X = n) > 0$.
+
+\begin{table}[t]
+\centering
+\caption{Summary of results on Coulomb grand-canonical optimal transport (GCOT) and clamped positive molecular ions, before and after this paper.}\label{tab:summary}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{5.50cm}>{\raggedright\arraybackslash}p{6.10cm}@{}}
+\toprule
+\textbf{Problem / Quantity} & \textbf{Before this paper} & \textbf{This paper} \\
+\midrule
+Finite support bound ($N > 1$, $d \ge 1$) &
+$(b-a)^2 \le a+b$; $(1,3)$ ruled out separately~\cite[Thm.~3.15; arXiv p.~29]{DLN25}. &
+$(b-a)^2 \le a+b-2$ (\textbf{Thm.~\ref{thm:strict-bound}}); all triangular pairs $\bigl(\binom{j}{2},\binom{j+1}{2}\bigr)$ ($j \ge 2$) excluded. \\
+\addlinespace[4pt]
+Finite variance bound ($N > 1$, $d \ge 1$) &
+Implied $\Var X \le N/2$ (integer $N$) and $N/2 + 1/16$ (real $N$) from $(u-\ell)^2 \le u+\ell$ ($d=1$ adjacent counts in~\cite{DLN25}). &
+$\Var X \le (N-1)/2$ (integer $N$), $N/2 - 7/16$ (real $N$); both sharp in $d \ge 2$ (\textbf{Thm.~\ref{thm:strict-bound}}). \\
+\addlinespace[4pt]
+Asymptotic scale ($d \ge 2$, $\Omega \subset \mathbb{R}^d$) &
+Lower bound $N^{\log 2/\log 6} \approx N^{0.387}$ vs.\ upper $O(\sqrt{N})$~\cite{DLN25}. &
+Four separate suprema: $u-\ell, u-N, N-\ell \sim \sqrt{2N}$ and $\Var X \sim N/2$ for all real $N \to \infty$ (\textbf{Thm.~\ref{thm:sharp-constants}}). \\
+\addlinespace[4pt]
+Quantum site-price realization ($\mathbb{R}^3$) &
+Fractional nuclear charges (6 nuclei)~\cite{DLN24}; 10-proton width-1 negative-ion example~\cite{Pal26}. &
+Arbitrary prices on any $m$ fixed sites via $2m$ protons at order $1/L$ (\textbf{Prop.~\ref{prop:price-realization}}); $k-1 \sim \sqrt{2N}$ skipped bound counts in $4N$-proton positive ions (\textbf{Thm.~\ref{thm:macro-jump}}), integer coords $O(N^{46})$ (\textbf{Prop.~\ref{prop:quant-integer}}). \\
+\addlinespace[4pt]
+Explicit positive-ion certificate &
+No such explicit positive-ion certificate in~\cite{DLN24,Pal26} (\cite{He26} proves $K \le 5$ discrete convexity). &
+$12$-proton ion ($L \ge 10^{60}$): $E(3)-\tfrac{1}{2}(E(2)+E(4)) > 0.016/L$, robust to unit rounding (\textbf{Thm.~\ref{thm:twelve-protons}}), backed by \texttt{coulomb\_check.py}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Strict finite fluctuation bound and exclusion of triangular pairs]\label{thm:strict-bound}
+Let $d \ge 1$, let $\rho$ be a finite nonnegative Borel measure on $\mathbb{R}^d$ of mass $N > 1$, and let $\mathbb{P}$ be a finite-cost optimal Coulomb grand-canonical plan for $\rho$. Then the particle-number support of $\mathbb{P}$ is finite, and any two counts $a, b$ in it satisfy
+\begin{equation}\label{eq:strict-bound}
+  (b - a)^2 \;\le\; a + b - 2.
+\end{equation}
+In particular, with smallest and largest supported counts $\ell, u$ and diameter $k = u - \ell$,
+\begin{equation}\label{eq:diam-var-bounds}
+  k^2 \;\le\; u + \ell - 2, \qquad
+  k \;\le\; \frac{1 + \sqrt{8N - 7}}{2}, \qquad
+  \Var X \;\le\;
+  \begin{cases}
+    (N - 1)/2, & N \text{ an integer},\\[2pt]
+    N/2 - 7/16, & N \text{ arbitrary}.
+  \end{cases}
+\end{equation}
+Consequently, no two supported counts can form a triangular pair $\bigl(\binom{j}{2}, \binom{j+1}{2}\bigr)$ for any $j \ge 2$ \textup{(}uniformly excluding $(3,6), (6,10), \dots$ for all $j \ge 3$ beyond the case $(1,3)$ of~\textup{\cite[arXiv p.~29]{DLN25}}\textup{)}. In dimension $d = 1$, adjacent-count convexity~\cite[Theorem~5.1]{DLN25} already forces $X = N$ at integer means; in every dimension $d \ge 2$, both additive variance offsets at slope~$1/2$ are sharp even for smooth compactly supported densities \textup{(}attained with diameter~$2$ by the six-site example at $N = 3$ and $N = 11/4$, and with support $\{1,2\}$ at $N = 5/4$\textup{)}.
+\end{theorem}
+
+
+\begin{theorem}[Exact sharp asymptotic constants at every large real mean]\label{thm:sharp-constants}
+Fix a dimension $d \ge 2$ and a nonempty bounded open set $\Omega \subset \mathbb{R}^d$. Over all nonnegative densities $\rho \in C_c^\infty(\Omega)$ of total mass $N$ and their finite-cost optimal Coulomb grand-canonical plans, as the real number $N \to \infty$, the four separate suprema satisfy
+\begin{equation}\label{eq:four-suprema}
+  \sup(u - \ell) \sim \sqrt{2N}, \quad
+  \sup(u - N) \sim \sqrt{2N}, \quad
+  \sup(N - \ell) \sim \sqrt{2N}, \quad
+  \sup\Var X \sim \frac{N}{2}.
+\end{equation}
+For each lower bound one can choose densities $\rho \in C_c^\infty(\Omega)$ for which \emph{every} optimal plan shares the same two-point count law. The diameter and variance bounds are attained to leading order by the same examples, whereas the upper and lower one-sided excursions use separate densities.
+\end{theorem}
+
+
+To pass to three-dimensional quantum mechanics, we consider the nonrelativistic Coulomb Hamiltonian in atomic units for $n$ spin-$1/2$ electrons moving in the field of fixed unit-charge protons at positions $Y_a \in \mathbb{R}^3$:
+\begin{equation}\label{eq:quantum-H}
+  H_{L,n} \;=\; \sum_{\alpha=1}^n \left(-\frac{1}{2}\Delta_{y_\alpha} - \sum_a \frac{1}{|y_\alpha - Y_a|}\right) + \sum_{1 \le \alpha < \beta \le n} \frac{1}{|y_\alpha - y_\beta|}.
+\end{equation}
+Let $E_L(n)$ denote the infimum of the quadratic form $\langle \psi, H_{L,n}\psi\rangle$ over $L^2$-normalized wave functions $\psi \in H^1(\mathbb{R}^{3n}; (\mathbb{C}^2)^{\otimes n})$ antisymmetric under simultaneous permutations of space--spin coordinates, with $E_L(0) = 0$ (where $L$ indexes the nuclear scale of the positions $Y_a$); the constant nuclear--nuclear repulsion is identical in all sectors and omitted.
+
+\begin{theorem}[Macroscopic consecutive electron-number jumps in positive molecular ions]\label{thm:macro-jump}
+For every sufficiently large integer $N$, there exist $4N$ fixed unit-charge protons in $\mathbb{R}^3$ and a chemical potential $\mu_L \in \mathbb{R}$ for which precisely the two counts
+\[
+  \ell \;=\; N - \frac{k}{2}, \qquad u \;=\; N + \frac{k}{2}, \qquad k \;\sim\; \sqrt{2N} \quad (k \text{ even})
+\]
+minimize $n \mapsto E_L(n) - \mu_L n$ over all integers $n \ge 0$. All $k - 1$ intermediate counts lie strictly above the chord joining $(\ell, E_L(\ell))$ and $(u, E_L(u))$, even though $E_L(n) < E_L(n-1)$ throughout $1 \le n \le 2N$ \textup{(}so every intermediate sector binds strictly below its ionization threshold\textup{)}. For each such $N$, the minimum distance between protons can be made arbitrarily large.
+\end{theorem}
+
+\begin{proposition}[Quantitative realization with integer nuclear coordinates]\label{prop:quant-integer}
+For all sufficiently large integers $N$, the jump and binding conclusions of Theorem~\ref{thm:macro-jump} can be realized with integer proton coordinates of magnitude $O(N^{46})$ and jump width
+\[
+  k \;=\; \sqrt{2N}\Bigl(1 - O\bigl(1/\log N\bigr)\Bigr).
+\]
+At the tying slope $\mu_L = (E_L(u)-E_L(\ell))/(u-\ell)$, every count $n \notin \{\ell, u\}$ loses at least $c N^{-1/4}/L$ in grand energy for an absolute constant $c > 0$, where $L = (2N)^{45}$.
+\end{proposition}
+
+\begin{theorem}[Explicit twelve-proton positive-ion certificate]\label{thm:twelve-protons}
+Let $x_1, \dots, x_6 \in \mathbb{R}^3$ be the six planar sites of Di Marino--Lewin--Nenna~\textup{\cite[Fig.~2 and Eq.~(22)]{DLN24}}, given in the plane $z=0$ by
+\[
+  A \;=\; \{(\pm 7/10, 0)\}, \qquad B \;=\; \{(\pm 17/10, 0)\}, \qquad C \;=\; \{(0, \pm \sqrt{51}/10)\},
+\]
+with $w_{ij} = |x_i-x_j|^{-1}$ and $D_i = \sum_{j \ne i} w_{ij}$. Set $B_0 = 10^6$, choose any scale $L \ge 10^{60}$, put $R_i = L/(B_0 - 3D_i/2)$, and place twelve protons at
+\[
+  Y_{i,\pm} \;=\; L x_i \pm \frac{1}{2} R_i e_3 + \eta_{i,\pm}, \qquad |\eta_{i,\pm}| \;\le\; 1,
+\]
+where $e_3 = (0,0,1)$ and each perturbation $\eta_{i,\pm}$ is arbitrary \textup{(}in particular, all nominal coordinates may be rounded to nearest integers\textup{)}. Then the spin-$1/2$ electronic ground-state energy $E(n) = E_L(n)$ satisfies
+\begin{equation}\label{eq:twelve-proton-gap}
+  E(3) - \frac{1}{2}\bigl(E(2) + E(4)\bigr) \;>\; \frac{0.016}{L}.
+\end{equation}
+At the chemical potential $\mu_* = (E(4)-E(2))/2$, the unique minimizers of $n \mapsto E(n) - \mu_* n$ over all integers $n \ge 0$ are $n = 2$ and $n = 4$. Moreover, $E(n) < E(n-1)$ for all $1 \le n \le 6$, so the skipped three-electron sector lies strictly below its ionization threshold.
+\end{theorem}
+
+\begin{remark}[Scope and limitations]\label{rem:scope}
+Theorems~\ref{thm:macro-jump} and~\ref{thm:twelve-protons} and Proposition~\ref{prop:quant-integer} concern clamped nuclear configurations at large separation. They make no claim about equilibrium molecular geometries, convexity for single atoms (Simon's atomic question~\cite[Problem~10A]{Sim84}, distinguished in~\cite{Lew25}), or a universal quantum upper bound matching Theorem~\ref{thm:strict-bound}. Likewise, the strict chord gap in Theorem~\ref{thm:macro-jump} does not assert a negative discrete second difference at every skipped count individually.
+\end{remark}
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:thm1} proves Theorem~\ref{thm:strict-bound} via simultaneous hyperplane exchanges and a rational-function contradiction. Section~\ref{sec:thm2} establishes the backbone--satellite construction lemma, exact proportional-thinning smoothing, and Theorem~\ref{thm:sharp-constants}. Section~\ref{sec:thm3} proves the arbitrary-price dimer realization (Proposition~\ref{prop:price-realization}), Theorem~\ref{thm:macro-jump}, and Proposition~\ref{prop:quant-integer}, and situates our results in the molecular convexity literature. Section~\ref{sec:thm4} proves Theorem~\ref{thm:twelve-protons} and the sharpness clauses of Theorem~\ref{thm:strict-bound}. Appendix~\ref{app:verify} documents the standalone exact-rational verification script \texttt{coulomb\_check.py} covering Theorem~\ref{thm:twelve-protons} and two concrete finite backbone--satellite instances ($b=144$ and $b=256$).
+
+\section{Strict finite fluctuation bound and exclusion of triangular pairs}\label{sec:thm1}
+
+In this section we prove Theorem~\ref{thm:strict-bound}, except for the six-site sharpness construction in $d \ge 2$, which is completed at the end of Section~\ref{sec:thm4}. We build on the hyperplane-exchange argument of~\cite[Theorem~3.15; arXiv pp.~28--29]{DLN25}, which gives $(b-a)^2 \le a+b$ and rules out $(1,3)$ separately via the strict triangle inequality. Analyzing equality across all hyperplanes simultaneously yields the uniform improvement by~$2$.
+
+\subsection{Exchange across a hyperplane}\label{subsec:hyperplane}
+
+Let $\mathbb{P}$ be a finite-cost optimal grand-canonical plan for $\rho$ on $\mathbb{R}^d$ ($d \ge 1$) of mass $N > 1$. Draw two independent configurations $(\mathcal{X}, \mathcal{Y})$ from $\mathbb{P} \otimes \mathbb{P}$. For any fixed open half-space $H \subset \mathbb{R}^d$, exchange the points in $H$ between $\mathcal{X}$ and $\mathcal{Y}$, obtaining $(\mathcal{X}', \mathcal{Y}')$. The sum of the two counting measures is unchanged. If $c(\mathcal{X}') + c(\mathcal{Y}') < c(\mathcal{X}) + c(\mathcal{Y})$ held on an event $\mathcal{E}$ of positive probability, performing the exchange on $\mathcal{E}$ and selecting uniformly between the two resulting configurations would preserve the intensity $\rho$ while strictly lowering expected cost, contradicting optimality. Thus $c(\mathcal{X}') + c(\mathcal{Y}') \ge c(\mathcal{X}) + c(\mathcal{Y})$ holds almost surely for each fixed half-space.
+
+Choose a countable dense family of unit normals $\nu \in S^{d-1}$ and offsets $t \in \mathbb{R}$, and intersect the corresponding full-measure events. For any finite pair $(\mathcal{X}, \mathcal{Y})$ in this intersection, every hyperplane $\{x \in \mathbb{R}^d : \nu \cdot x = t\}$ avoiding $\mathcal{X} \cup \mathcal{Y}$ induces the same partition as some member of the countable dense family, so the exchange inequality holds simultaneously for every hyperplane avoiding the points.
+
+Given any two counts $a, b$ in the particle-number support of $\mathbb{P}$, independence ensures that this full-measure event contains a finite-cost pair $(\mathcal{X}, \mathcal{Y})$ with $|\mathcal{X}| = a$ and $|\mathcal{Y}| = b$. Any point common to both $\mathcal{X}$ and $\mathcal{Y}$ appears once in each configuration and contributes identically to total cost before and after any half-space exchange; delete all common points from both configurations. Label the $m$ remaining distinct points $x_1, \dots, x_m$ by signs $s_i = +1$ if $x_i \in \mathcal{X} \setminus \mathcal{Y}$ and $s_i = -1$ if $x_i \in \mathcal{Y} \setminus \mathcal{X}$. Then $\sum_{i=1}^m s_i = a - b$ and $m \le a + b$, with $m \equiv a + b \pmod 2$.
+
+For any unit vector $\nu \in S^{d-1}$ and $t \in \mathbb{R}$ such that the hyperplane $\nu \cdot x = t$ avoids $\{x_1, \dots, x_m\}$, define
+\[
+  F(\nu, t) \;=\; \sum_{\substack{1 \le i < j \le m \\ (\nu\cdot x_i - t)(\nu\cdot x_j - t) < 0}} \frac{s_i s_j}{|x_i - x_j|}.
+\]
+Only pairs separated by the hyperplane change whether they lie in the same configuration, so the change in total cost under the exchange is $-F(\nu, t) \ge 0$, i.e., $F(\nu, t) \le 0$ for every hyperplane avoiding $\mathcal{X} \cup \mathcal{Y}$. Because $F(\nu, t)$ depends only on the remaining $m$ points and is locally constant across any deleted common point, $F(\nu, t) \le 0$ extends to every hyperplane avoiding $\{x_1, \dots, x_m\}$. Integrating in $t \in \mathbb{R}$ multiplies each pair $(i,j)$ by $|\nu \cdot (x_i - x_j)|$, and averaging over the rotation-invariant probability measure on $S^{d-1}$ gives
+\begin{equation}\label{eq:avg-F}
+  0 \;\ge\; \mathbb{E}_\nu \int_{\mathbb{R}} F(\nu, t)\,dt
+  \;=\; c_d \sum_{1 \le i < j \le m} s_i s_j
+  \;=\; \frac{c_d}{2}\bigl((a - b)^2 - m\bigr),
+\end{equation}
+where $c_d = \mathbb{E}_\nu |\nu_1| > 0$. Fixing any supported count $a$ shows $(b-a)^2 \le a+b$, so the particle-number support is finite. Moreover, since $N > 1$, some supported count is at least $2$; pairing it with $0$ would violate $(b-a)^2 \le a+b$, so every supported count is positive.
+
+\subsection{Why equality is impossible}\label{subsec:no-equality}
+
+If at least one common point was deleted, then $m \le a + b - 2$ and~\eqref{eq:avg-F} immediately gives~\eqref{eq:strict-bound}. Otherwise $m = a + b \ge 2$. Suppose for contradiction that $(a - b)^2 = m$. Then the integral in~\eqref{eq:avg-F} vanishes. Because $F(\nu, t) \le 0$ and is locally constant on the open set of pairs $(\nu, t)$ avoiding $\{x_1, \dots, x_m\}$, a strictly negative value anywhere would persist on an open set, contradicting the vanishing integral. Hence $F(\nu, t) = 0$ for every hyperplane avoiding $\{x_1, \dots, x_m\}$.
+
+Fix a unit vector $\nu$ for which the projections $\nu \cdot x_1, \dots, \nu \cdot x_m$ are pairwise distinct. Sweeping $t$ across $\nu \cdot x_i$ and subtracting the zero crossing sums immediately before and after, then dividing by $s_i \in \{\pm 1\}$, yields
+\begin{equation}\label{eq:sweep-id}
+  \sum_{j \ne i} \frac{s_j\,\sign\bigl(\nu \cdot (x_j - x_i)\bigr)}{|x_j - x_i|} \;=\; 0.
+\end{equation}
+Now choose any line $\mathcal{L}$ passing through at least two of the points $x_1, \dots, x_m$, parametrized by an oriented unit-speed coordinate $t_j \in \mathbb{R}$ (with unit direction $e$) for each $x_j \in \mathcal{L}$, and fix $x_i \in \mathcal{L}$. If $d \ge 2$, choose a unit vector $\nu_0 \perp \mathcal{L}$ that is nonorthogonal to every displacement $x_j - x_i$ with $x_j \notin \mathcal{L}$ (such a $\nu_0$ exists because the forbidden normals form finitely many proper subspaces of $\mathcal{L}^\perp$; when $d = 2$, $\nu_0 \in \mathcal{L}^\perp$ is unique up to sign and automatically nonorthogonal to every point off $\mathcal{L}$). Choose generic unit vectors $\nu_\pm \in S^{d-1}$ arbitrarily close to $\nu_0$ in the two open hemispheres $\{\nu \cdot e > 0\}$ and $\{\nu \cdot e < 0\}$, avoiding the finite union of great subspheres $S^{d-1} \cap (x_k - x_l)^\perp$ ($k \ne l$). Then $\nu_+$ and $\nu_-$ have pairwise distinct projections and reverse the sign of $\nu \cdot (x_j - x_i)$ exclusively for $x_j \in \mathcal{L} \setminus \{x_i\}$ while preserving all signs for $x_j \notin \mathcal{L}$. Subtracting the two instances of~\eqref{eq:sweep-id} gives
+\begin{equation}\label{eq:collinear-cancel}
+  \sum_{\substack{j \ne i \\ x_j \in \mathcal{L}}} \frac{s_j}{t_j - t_i} \;=\; 0.
+\end{equation}
+In dimension $d = 1$,~\eqref{eq:sweep-id} itself directly yields~\eqref{eq:collinear-cancel}. Thus~\eqref{eq:collinear-cancel} holds for every point $x_i$ lying on $\mathcal{L}$.
+
+Restricting all sums to the $r \ge 2$ points on $\mathcal{L}$, consider the rational function
+\[
+  R(t) \;=\; \sum_{x_j \in \mathcal{L}} \frac{s_j}{t - t_j}.
+\]
+We claim that
+\begin{equation}\label{eq:R-squared}
+  R(t)^2 \;=\; \sum_{x_j \in \mathcal{L}} \frac{1}{(t - t_j)^2}.
+\end{equation}
+Indeed, at each pole $t_i$, the double-pole coefficient of $R(t)^2$ is $s_i^2 = 1$, and its simple-pole coefficient is $2 s_i \sum_{j \ne i,\, x_j \in \mathcal{L}} \frac{s_j}{t_i - t_j} = 0$ by~\eqref{eq:collinear-cancel}. Therefore $R(t)^2 - \sum_{x_j \in \mathcal{L}} (t - t_j)^{-2}$ is a rational function without poles that vanishes at infinity, so it is identically zero, proving~\eqref{eq:R-squared}.
+
+Equation~\eqref{eq:R-squared} implies that $R(t)$ has no real zero off its poles. Consequently, consecutive signs along $\mathcal{L}$ must alternate: two adjacent poles with equal signs would produce opposite infinite limits on the open interval between them, forcing a real root by continuity. However, with alternating signs along $\mathcal{L}$, the sum in~\eqref{eq:collinear-cancel} at the leftmost point $t_{\min} = \min_{x_j \in \mathcal{L}} t_j$ is a nonempty alternating sum of strictly decreasing positive magnitudes (up to an overall sign), which cannot vanish. This contradiction proves $(a - b)^2 < a + b$. Since $(a - b)^2 \equiv a + b \pmod 2$, we obtain $(a - b)^2 \le a + b - 2$.
+
+\subsection{Diameter, variance, and triangular pairs}\label{subsec:diam-var}
+
+For any integer $j \ge 2$, the consecutive triangular numbers $a = \binom{j}{2}$ and $b = \binom{j+1}{2}$ satisfy $b - a = j$ and $a + b = j^2$, so $(b-a)^2 = a + b > a + b - 2$. Hence~\eqref{eq:strict-bound} excludes every triangular pair $\bigl(\binom{j}{2}, \binom{j+1}{2}\bigr)$ for $j \ge 2$: beyond the case $j = 2$, i.e., $(1,3)$ ruled out in~\cite[arXiv p.~29]{DLN25}, this uniformly excludes $(3,6), (6,10), \dots$ for all $j \ge 3$. In particular, any support with diameter $k \ge 2$ must satisfy $\ell \ge 2$, with $(2,4)$ attaining the minimum.
+
+Setting $a = \ell$, $b = u$, and $k = u - \ell$ in~\eqref{eq:strict-bound} gives $k^2 \le u + \ell - 2$. Since $\ell \le N \le u$, we have $u + \ell \le 2N + k$, whence $k^2 - k - (2N - 2) \le 0$ and
+\[
+  k \;\le\; \frac{1 + \sqrt{8N - 7}}{2}.
+\]
+To bound the variance, put $r = u + \ell - 2N$. Since $(X - \ell)(u - X) \ge 0$ almost surely, taking expectations yields
+\[
+  \Var X \;\le\; (u - N)(N - \ell)
+  \;=\; \frac{k^2 - r^2}{4}
+  \;\le\; \frac{u + \ell - 2 - r^2}{4}
+  \;=\; \frac{N}{2} - \frac{1}{2} + \frac{r - r^2}{4}.
+\]
+When $N$ is an integer, $r$ is an integer, so $r - r^2 \le 0$ and $\Var X \le (N - 1)/2$. For arbitrary real $N > 1$, $r - r^2 \le 1/4$, giving $\Var X \le N/2 - 7/16$.
+
+Note that for $N = 5/4$, any finite-cost optimal plan for two disjoint smooth balls of masses $1$ and $1/4$ (which exists in any $d \ge 1$ by the tightness argument of Lemma~\ref{lem:smoothing}) has positive supported counts ($N > 1$) and diameter $k \le (1 + \sqrt{8(5/4) - 7})/2 = (1 + \sqrt{3})/2 < 2$, which directly forces support $\{1, 2\}$ with $\Pr(X = 2) = 1/4$ and $\Var X = \frac{3}{16} = \frac{N}{2} - \frac{7}{16}$. The sharper realizations with diameter $2$ at $N = 3$ and $N = 11/4$ in every $d \ge 2$ follow from the six-site geometry in Section~\ref{subsec:classical-sharpness}, completing the proof of Theorem~\ref{thm:strict-bound}. \qed
+
+\section{Sharp asymptotic constants for Coulomb fluctuations}\label{sec:thm2}
+
+In this section we prove Theorem~\ref{thm:sharp-constants}. Following~\cite[\S 3.4, Theorems~3.15--3.16]{DLN25}, we work with complementary occupations at half filling. Our planar geometry arranges sites on two parallel lines: an alternating \emph{backbone} coupled to \emph{satellites} placed at conditional means of equal-mass cells of the arcsine law, so that the total Coulomb interaction across every satellite cut is uniformly bounded by~$1/2$ (up to a chosen slack $\gamma > 0$).
+
+\subsection{A finite priced problem and the construction lemma}\label{subsec:construction-lemma}
+
+For distinct sites $x_1, \dots, x_m \in \mathbb{R}^d$, set $w_{ij} = |x_i - x_j|^{-1}$ for $i \ne j$ and $D_i = \sum_{j \ne i} w_{ij}$. Assigning site $i$ the half-degree price $P_i = D_i/2$, the priced energy of a subset $S \subset \{1, \dots, m\}$ is
+\begin{equation}\label{eq:U-F-relation}
+  U(S) \;=\; \sum_{\substack{i < j \\ i, j \in S}} w_{ij} - \sum_{i \in S} P_i
+  \;=\; -\frac{1}{2} \sum_{i \in S,\, j \notin S} w_{ij}
+  \;=\; \frac{1}{4}\left(F(s) - \sum_{i < j} w_{ij}\right),
+\end{equation}
+where $s_i = 2\mathbf{1}_{\{i \in S\}} - 1 \in \{\pm 1\}$ and $F(s) = \sum_{i < j} w_{ij} s_i s_j$. In particular, two opposite minimizing sign vectors $\pm s^0$ correspond to complementary minimizing subsets of $\{1, \dots, m\}$.
+
+\begin{lemma}[Backbone--satellite construction lemma]\label{lem:construction}
+Fix $0 < \epsilon < 1/4$ and $0 < \delta < 1$. Let $M$ run through positive integers tending to infinity, let $b$ be an even integer with $b/M^2 \to 1 + \delta$, and set
+\[
+  k \;=\; M - 2\lceil \epsilon M \rceil.
+\]
+Then for all sufficiently large $M$, there exist $b + k$ planar sites for which $U$ in~\eqref{eq:U-F-relation} has exactly two minimizing subsets, which are complementary and have sizes $b/2$ and $b/2 + k$.
+\end{lemma}
+
+\begin{proof}
+Place $b$ \emph{backbone} sites at $(i, 0)$ for $1 \le i \le b$. Partition $(0,1)$ into $M$ successive cells of equal probability $1/M$ under the arcsine law
+\[
+  d\sigma(x) \;=\; \frac{dx}{\pi \sqrt{x(1-x)}}, \qquad x \in (0,1).
+\]
+Discard the first and last $\lceil \epsilon M \rceil$ cells. In each of the $k = M - 2\lceil \epsilon M \rceil$ retained cells, let $a_j \in (0,1)$ denote its conditional mean under $\sigma$, and round $b a_j$ to a nearest even integer $t_j \in \{2, 4, \dots, b-2\}$ in increasing order. Place the $k$ \emph{satellite} sites at $(t_j, h)$ ($1 \le j \le k$), where the height $h > 0$ will be chosen below depending only on $\delta$. Take the reference sign vector $s^0$ to have $s^0_i = (-1)^i$ on the backbone and $-1$ on every satellite. We analyze the excess $F(s) - F(s^0)$ in four steps.
+
+\medskip\noindent\textbf{Step 1: Interaction across any satellite cut.}
+The quantile function of $\sigma$ is $q(v) = \sin^2(\pi v/2)$, whose derivative $q'(v) = \frac{\pi}{2}\sin(\pi v)$ is bounded below by a positive constant on $[\epsilon, 1 - \epsilon]$. Averaging differences $q(v + 1/M) - q(v)$ over each cell shows that consecutive conditional means satisfy $a_{j+1} - a_j \ge c_\epsilon / M$, and each retained mean stays at distance at least $c'_\epsilon$ from $0$ and $1$. Since $b/M^2 \to 1 + \delta$, for large $M$ the rounded centers satisfy $t_{j+1} - t_j \ge c_1(\epsilon) M$ and $\min(t_1, b - t_k) \ge c_2(\epsilon) b$. Consequently, the maximum satellite row sum obeys
+\begin{equation}\label{eq:eta-M}
+  \eta_M \;:=\; \max_{1 \le j \le k} \sum_{l \ne j} \frac{1}{|t_j - t_l|} \;=\; O_\epsilon\!\left(\frac{\log M}{M}\right).
+\end{equation}
+
+We now use the exact scale-invariant identity: for every $0 < z < 1$,
+\begin{equation}\label{eq:arcsine-half}
+  \int_{x < z < y} \frac{d\sigma(x)\,d\sigma(y)}{y - x} \;=\; \frac{1}{2}.
+\end{equation}
+Indeed, substitute $x = p^2/(1 + p^2)$ and $y = q^2/(1 + q^2)$ for $p, q > 0$, so that $d\sigma(x) = \frac{2}{\pi}\frac{dp}{1+p^2}$ and $y - x = \frac{q^2 - p^2}{(1+p^2)(1+q^2)}$. Scaling both variables by the cut value $\sqrt{z/(1-z)}$ yields
+\[
+  \frac{4}{\pi^2} \int_0^1 dp \int_1^\infty \frac{dq}{q^2 - p^2}
+  \;=\; \frac{4}{\pi^2} \sum_{n=0}^\infty \int_0^1 p^{2n}\,dp \int_1^\infty q^{-2n-2}\,dq
+  \;=\; \frac{4}{\pi^2} \sum_{n=0}^\infty \frac{1}{(2n+1)^2}
+  \;=\; \frac{1}{2},
+\]
+justifying the termwise integration by Tonelli's theorem. For any two retained cells $j < l$, convexity of $u \mapsto u^{-1}$ on $(0,\infty)$ and Jensen's inequality bound $(a_l - a_j)^{-1}$ above by the conditional expectation of $(y - x)^{-1}$ for independent $x, y$ drawn from cells $j$ and $l$. Summing over $j \le j_0 < l$, applying~\eqref{eq:arcsine-half} at the right endpoint $z$ of cell $j_0$, and dropping the discarded cells (nonnegative integrand) gives
+\[
+  \sum_{j \le j_0 < l} \frac{1}{a_l - a_j} \;\le\; M^2 \int_{x < z < y} \frac{d\sigma(x)\,d\sigma(y)}{y - x} \;=\; \frac{M^2}{2}.
+\]
+Because $|t_l - t_j - b(a_l - a_j)| \le 2$ while $b(a_l - a_j) \ge c_1(\epsilon) M$, rounding alters each reciprocal distance by at most a relative factor $1 + O_\epsilon(1/M)$. Putting $\gamma = \delta/(1 + \delta) \in (0, 1/2)$, we obtain uniformly in $1 \le j_0 < k$:
+\begin{equation}\label{eq:cut-bound}
+  2 \sum_{j \le j_0 < l} \frac{1}{t_l - t_j} \;\le\; \bigl(1 + O_\epsilon(1/M)\bigr) \frac{M^2}{b} \;=\; 1 - \gamma + o(1).
+\end{equation}
+
+\medskip\noindent\textbf{Step 2: The cost of changing phase on the backbone.}
+For any competing backbone sign word $s_1, \dots, s_b \in \{\pm 1\}$, define the local phase $p_i = (-1)^i s_i \in \{\pm 1\}$. Call an edge $(i, i+1)$ ($1 \le i < b$) a \emph{wall} if $p_i \ne p_{i+1}$, equivalently $s_i = s_{i+1}$, and let $W$ denote the total number of walls. Extend both $s$ and $s^0$ by zeros outside $\{1, \dots, b\}$. Setting
+\[
+  A_r \;=\; \frac{1}{r - 1} - \frac{2}{r} + \frac{1}{r + 1} \;=\; \frac{2}{r(r^2 - 1)} \;>\; 0 \qquad (r \ge 2),
+\]
+we have the exact window decomposition of the backbone excess:
+\begin{equation}\label{eq:window-decomp}
+  F_{\mathrm{bb}}(s) - F_{\mathrm{bb}}(s^0)
+  \;=\; \frac{1}{2} \sum_{r \ge 2} A_r \sum_{n \in \mathbb{Z}} \left[\left(\sum_{i=n}^{n+r-1} s_i\right)^2 - \left(\sum_{i=n}^{n+r-1} s^0_i\right)^2\right].
+\end{equation}
+Indeed, for each finite word the series converges absolutely, the diagonal terms $s_i^2 = (s^0_i)^2$ cancel, and the coefficient of each pair $s_i s_j$ at distance $\Delta = |i - j| \ge 1$ is $\sum_{r > \Delta} (r - \Delta) A_r = 1/\Delta$ by telescoping. Every bracket in~\eqref{eq:window-decomp} is nonnegative because the alternating reference word $s^0$ has the minimum possible absolute sum ($0$ or $1$) on every consecutive interval, including intervals truncated at the backbone endpoints. Retaining only the length-two windows ($r = 2$, where $A_2 = 1/3$ and each wall changes the squared sum from $0$ to $4$) gives the first lower bound
+\[
+  F_{\mathrm{bb}}(s) - F_{\mathrm{bb}}(s^0) \;\ge\; \frac{2}{3} W.
+\]
+
+Now choose an even integer $R$ such that $1/(R + 1) < \gamma/4$. Temporarily set aside every satellite center $t_j$ lying within distance $R$ of some wall (measuring distance to its nearer endpoint). Once the center spacing $t_{j+1} - t_j$ exceeds $2R + 1$, each wall lies within distance $R$ of at most one center, so at most $W$ centers are set aside. Among the remaining centers, let $J$ count the consecutive retained pairs $(t_{j'}, t_{j''})$ with opposite phases $p_{t_{j'}} \ne p_{t_{j''}}$. Every such interval $(t_{j'}, t_{j''})$ contains at least one wall. If it contains at least two walls, the $r = 2$ windows inside the interval already contribute at least $4/3$. If it contains exactly one wall, then for every even $r \le R$, all $r - 1$ windows of length $r$ containing that wall as an internal edge lie completely inside the interval; among these, the $r/2$ windows having odd numbers of sites on both sides of the wall have sum $\pm 2$ instead of $0$, contributing $\frac{1}{2} A_r \cdot \frac{r}{2} \cdot 4 = r A_r = \frac{2}{r^2 - 1}$. Summing over even $2 \le r \le R$ telescopes to
+\[
+  \sum_{\substack{2 \le r \le R \\ r\text{ even}}} \frac{2}{r^2 - 1}
+  \;=\; \sum_{\substack{2 \le r \le R \\ r\text{ even}}} \left(\frac{1}{r - 1} - \frac{1}{r + 1}\right)
+  \;=\; 1 - \frac{1}{R + 1}.
+\]
+Because distinct consecutive intervals charge disjoint window terms, $F_{\mathrm{bb}}(s) - F_{\mathrm{bb}}(s^0) \ge \bigl(1 - \frac{1}{R+1}\bigr) J$. Combining this bound with weight $1 - \gamma/4$ and the bound $\frac{2}{3} W$ with weight $\gamma/4$ gives
+\begin{equation}\label{eq:bb-lower}
+  F_{\mathrm{bb}}(s) - F_{\mathrm{bb}}(s^0) \;\ge\; \frac{\gamma}{6} W + \left(1 - \frac{\gamma}{2}\right) J.
+\end{equation}
+
+\medskip\noindent\textbf{Step 3: Each satellite detects the local backbone phase.}
+Set $f(v) = (h^2 + v^2)^{-1/2}$. The reference backbone field at satellite $j$ is
+\[
+  \beta_j \;=\; \sum_{i=1}^b (-1)^i f(i - t_j).
+\]
+Since each $t_j$ is even and uniformly far from $1$ and $b$, the alternating-series bound applied to the left and right tails shows that $\beta_j \to \beta := \sum_{n \in \mathbb{Z}} (-1)^n f(n)$ uniformly in $j$ as $M \to \infty$. We verify that $\beta > 0$ for every $h > 0$. Inserting the Laplace representation $f(n) = \pi^{-1/2} \int_0^\infty v^{-1/2} e^{-(h^2 + n^2)v}\,dv$ into symmetric partial sums $\sum_{n=-m}^m (-1)^n f(n)$, the alternating Gaussian partial sums $\sum_{n=-m}^m (-1)^n e^{-n^2 v} = 1 + 2\sum_{n=1}^m (-1)^n e^{-n^2 v}$ lie in $[1 - 2e^{-v}, 1] \subset [-1, 1]$ for all $v > 0$, so dominated convergence applies with integrable majorant $e^{-h^2 v}/\sqrt{\pi v}$. Gaussian Poisson summation then yields
+\begin{equation}\label{eq:beta-poisson}
+  \beta \;=\; \int_0^\infty \frac{e^{-h^2 v}}{v} \sum_{q \in \mathbb{Z}} e^{-\pi^2(q + 1/2)^2/v}\,dv \;>\; 0.
+\end{equation}
+
+In the actual configuration $s$, write the backbone field at satellite $j$ as
+\[
+  \sum_{i=1}^b s_i f(i - t_j) \;=\; p_{t_j} \beta_j + \sum_{i=1}^b (-1)^i (p_i - p_{t_j}) f(i - t_j).
+\]
+Express $p_i - p_{t_j}$ as the sum of phase jumps $\pm 2$ across the walls lying between $t_j$ and $i$. By the alternating-series estimate (since $f(|n|)$ decreases monotonically away from $0$), a wall between $e$ and $e + 1$ with $e \ge t_j$ contributes at most $2\bigl|\sum_{i=e+1}^b (-1)^i f(i - t_j)\bigr| \le 2 f(e + 1 - t_j)$ to the error at center $t_j$, and symmetrically a wall to the left contributes at most $2 f(t_j - e)$. Summing over all $k$ satellites for a fixed wall, a nearest center contributes at most $2/h$, while all remaining centers contribute $O_\epsilon((\log M)/M)$ by the center spacing bound. Thus replacing the actual field at every satellite by $p_{t_j}\beta_j$ incurs total absolute error at most $(2/h + o(1)) W$ across all satellites (including those set aside in Step~2).
+
+Let $Q$ count the satellites whose sign differs from $-p_{t_j}$. Since $\beta_j \ge \beta/2$ for large $M$, each mismatched satellite costs $2\beta_j \ge \beta$ in the replaced backbone--satellite energy, giving
+\begin{equation}\label{eq:bs-lower}
+  F_{\mathrm{bs}}(s) - F_{\mathrm{bs}}(s^0) \;\ge\; \beta Q - \left(\frac{2}{h} + o(1)\right) W.
+\end{equation}
+
+\medskip\noindent\textbf{Step 4: Combining the three contributions.}
+The satellite--satellite excess $F_{\mathrm{ss}}(s) - F_{\mathrm{ss}}(s^0)$ can only be negative on pairs $\{j, l\}$ carrying opposite satellite signs ($s_{\mathrm{sat},j} s_{\mathrm{sat},l} = -1$), where the gain over the reference is $2/|t_l - t_j|$. Pairs touching any of the at most $W$ set-aside centers or $Q$ mismatched centers contribute a total gain of at most $2 \eta_M (W + Q) = o(W + Q)$ by~\eqref{eq:eta-M}. Every remaining opposite-sign satellite pair has both centers retained and matched, hence opposite backbone phases $p_{t_j} \ne p_{t_l}$, so it crosses at least one of the $J$ phase changes among retained centers. Assigning to each such change the cut immediately after its left center in the full satellite list and applying~\eqref{eq:cut-bound} (allowing overcounting) bounds the total gain on these pairs by $(1 - \gamma + o(1)) J$.
+
+Combining~\eqref{eq:bb-lower}, \eqref{eq:bs-lower}, and the satellite--satellite bound gives
+\[
+  F(s) - F(s^0) \;\ge\; \left(\frac{\gamma}{6} - \frac{2}{h} - o(1)\right) W + \left(\frac{\gamma}{2} - o(1)\right) J + \bigl(\beta - o(1)\bigr) Q,
+\]
+with error terms uniform in the sign word $s$. Choose $h > 24/\gamma$ (which fixes $\beta > 0$ depending only on $\delta$), and then take $M$ sufficiently large so that all three coefficients are strictly positive. Every minimizer must therefore satisfy $W = Q = 0$, leaving only $s^0$ and $-s^0$. Their corresponding occupation sets are complementary of sizes $b/2$ and $b/2 + k$.
+\end{proof}
+
+\subsection{Smoothing while preserving exact particle counts}\label{subsec:smoothing}
+
+We now show that any discrete finite-site configuration with exactly two complementary minimizing occupation sets lifts to smooth compactly supported densities in $\mathbb{R}^d$ ($d \ge 2$) for which \emph{every} optimal GCOT plan has the exact same two-point particle-number law.
+
+\begin{lemma}[Proportional-thinning smoothing]\label{lem:smoothing}
+Let $x_1, \dots, x_m \in \mathbb{R}^d$ be distinct sites with site prices $P_1, \dots, P_m \in \mathbb{R}$ such that $U_P(S) = \sum_{i<j\in S} |x_i-x_j|^{-1} - \sum_{i\in S} P_i$ (reducing to $U = U_{D/2}$ for half-degree prices) has exactly two minimizing subsets $S_+, S_- \subset \{1, \dots, m\}$, both nonempty and complementary. Fix any $\theta \in (0, 1)$, and assign mass $\theta$ to each site of $S_+$ and mass $1 - \theta$ to each site of $S_-$. Then for sufficiently small $r > 0$, replacing each site $x_i$ by any smooth nonnegative density $\rho_i \in C_c^\infty(B(x_i, r))$ of the same total mass yields a density $\rho = \sum_{i=1}^m \rho_i \in C_c^\infty(\mathbb{R}^d)$ for which a finite-cost optimal Coulomb GCOT plan exists, and \emph{every} optimal plan is supported on configurations having either one particle in each ball of $S_+$ \textup{(}with probability $\theta$\textup{)} or one particle in each ball of $S_-$ \textup{(}with probability $1 - \theta$\textup{)}.
+\end{lemma}
+
+\begin{proof}
+Let $m_* = U_P(S_+) = U_P(S_-)$ and let $g > 0$ be the strict energy gap from $m_*$ to all other subsets of $\{1, \dots, m\}$. Choose $r > 0$ small enough that the closed balls $\overline{B(x_i, r)}$ are pairwise disjoint, and extend the site price function $P$ to be constant equal to $P_i$ on $B(x_i, r)$. By the intensity constraint, almost every configuration $\mathcal{X}$ of any feasible plan lies inside $\bigcup_{i=1}^m B(x_i, r)$. Call $\mathcal{X}$ \emph{good} (of class $S_+$ or $S_-$) if it places exactly one point in each ball indexed by $S_+$ and none elsewhere, or similarly for $S_-$, and \emph{bad} otherwise.
+
+Fix $\tau > 0$ with $2\tau < g \min(\theta, 1 - \theta)$. We claim that for $r > 0$ sufficiently small, every good configuration has priced cost $c(\mathcal{X}) - \sum_{x \in \mathcal{X}} P(x) \in [m_* - \tau, m_* + \tau]$, while every bad configuration in the balls has priced cost at least $m_* + g - \tau$. For configurations with at most one point per ball this follows directly from uniform continuity of $|x-y|^{-1}$ on the finitely many subsets of disjoint balls. For configurations with occupation numbers $n_1, \dots, n_m$ having $n_{\mathrm{ex}} := \sum_{i=1}^m (n_i - 1)_+ \ge 1$, put $P_{\max} = \max_i |P_i|$. Since any two points in the same ball are at distance at most $2r$ and $\binom{n_i}{2} \ge (n_i - 1)_+$, the priced cost is at least
+\[
+  \sum_{i=1}^m \frac{\binom{n_i}{2}}{2r} - P_{\max}(m + n_{\mathrm{ex}})
+  \;\ge\; \left(\frac{1}{2r} - P_{\max}\right) n_{\mathrm{ex}} - m P_{\max},
+\]
+which tends uniformly to $+\infty$ as $r \downarrow 0$ for all $n_{\mathrm{ex}} \ge 1$.
+
+Drawing positions independently from the normalized densities $\rho_i / \int \rho_i$ on $S_+$ (probability $\theta$) and $S_-$ (probability $1 - \theta$) gives a feasible finite-cost plan supported on the two good classes. To verify existence of a minimizer, observe that $\mathcal{K} := \bigcup_{i=1}^m \overline{B(x_i, r)}$ is compact of finite diameter $D$, so $c(\mathcal{X}) \ge X(X - 1)/(2D)$. Along any minimizing sequence, $\mathbb{E}[X^2]$ is uniformly bounded, so the laws are tight on the disjoint union $\bigsqcup_{n \ge 0} \mathcal{K}^n/\mathfrak{S}_n$ (allowing collisions in the limit), uniform integrability of $X$ preserves the intensity $\rho$ under weak convergence against continuous test functions, and lower semicontinuity of $c$ (with value $+\infty$ at collisions) yields attainment.
+
+Now let $\mathbb{P}$ be any optimal plan, and let $p_+$, $p_-$ denote the probabilities it assigns to the two good classes $S_+$ and $S_-$. Considering the total intensity inside any single ball of $S_+$ (respectively $S_-$) shows that $p_+ \le \theta$ and $p_- \le 1 - \theta$. Set
+\[
+  t \;=\; \min\left\{\frac{p_+}{\theta},\, \frac{p_-}{1 - \theta}\right\} \;\in\; [0, 1], \qquad q \;=\; 1 - t.
+\]
+Decompose $\mathbb{P} = \mathbb{P}_{\mathrm{good}} + \mathbb{P}_{\mathrm{rem}}$, where $\mathbb{P}_{\mathrm{good}}$ scales the restriction of $\mathbb{P}$ to class $S_+$ by $t\theta / p_+$ (zero if $p_+ = 0$) and to class $S_-$ by $t(1 - \theta)/p_-$ (zero if $p_- = 0$). Because $t\theta \le p_+$ and $t(1-\theta) \le p_-$, both scaling factors lie in $[0, 1]$, so $\mathbb{P}_{\mathrm{rem}} = \mathbb{P} - \mathbb{P}_{\mathrm{good}}$ is a nonnegative sub-probability measure of total mass $q$. Its intensity $\rho_{\mathrm{rem}}$ has total mass $q\theta$ in each $S_+$-ball and $q(1-\theta)$ in each $S_-$-ball. Moreover, by the definition of $t$, at least one of the two good classes receives zero mass under $\mathbb{P}_{\mathrm{rem}}$; the remaining good class has mass bounded above by the remaining intensity in any one of its balls, hence by $q \max(\theta, 1-\theta)$. Therefore $\mathbb{P}_{\mathrm{rem}}$ assigns mass at least $q \min(\theta, 1-\theta)$ to bad configurations.
+
+If $q > 0$, replace $\mathbb{P}_{\mathrm{rem}}$ by the measure $\widetilde{\mathbb{P}}_{\mathrm{rem}}$ of mass $q$ that chooses $S_+$ with weight $q\theta$ and $S_-$ with weight $q(1-\theta)$, sampling points independently from the normalized restrictions of $\rho_{\mathrm{rem}}$ inside each selected ball. Then $\mathbb{P}_{\mathrm{good}} + \widetilde{\mathbb{P}}_{\mathrm{rem}}$ is a feasible plan with the exact same spatial intensity $\rho$ (including its distribution within every ball). Since all plans of intensity $\rho$ have identical expected price $\int P\,d\rho$, the change in expected Coulomb cost satisfies
+\begin{align*}
+  \mathbb{E}_{\mathbb{P}_{\mathrm{good}}+\widetilde{\mathbb{P}}_{\mathrm{rem}}}[c] - \mathbb{E}_{\mathbb{P}}[c]
+  &\;\le\; q(m_* + \tau) - \Bigl(q(m_* - \tau) + q\min(\theta, 1-\theta)\, g\Bigr) \\
+  &\;=\; -q\Bigl(g\min(\theta, 1-\theta) - 2\tau\Bigr) \;<\; 0,
+\end{align*}
+contradicting optimality of $\mathbb{P}$. Hence $q = 0$, so $p_+ = \theta$ and $p_- = 1 - \theta$ in every optimal plan.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:sharp-constants}}\label{subsec:proof-thm2}
+
+Fix $0 < \epsilon < 1/4$ and $0 < \delta < 1$. For a real mean $N \to \infty$, put
+\[
+  M \;=\; \left\lfloor \sqrt{\frac{2N}{1 + \delta}} \right\rfloor, \qquad
+  k \;=\; M - 2\lceil \epsilon M \rceil.
+\]
+Choose an integer $\ell$ according to one of the three regimes below and set $b = 2\ell$:
+\begin{enumerate}
+  \item \emph{Diameter and variance together:} let $\ell$ be a nearest integer to $N - k/2$. Then $\theta = (N - \ell)/k$ satisfies $|\theta - 1/2| \le 1/(2k)$, so $\Var X = \theta(1 - \theta) k^2 \ge k^2/4 - 1/4$. (If $N$ is an integer, rounding $M$ down to an even integer leaves all asymptotics unchanged and gives $\ell = N - k/2$ and $\theta = 1/2$ exactly.)
+  \item \emph{Upper excursion:} take $\ell = \lfloor N \rfloor - 1$, so $1 \le N - \ell < 2$ and $u - N = \ell + k - N > k - 2$.
+  \item \emph{Lower excursion:} take $u = \lceil N \rceil + 1$ and $\ell = u - k$, so $1 \le u - N < 2$ and $N - \ell > k - 2$.
+\end{enumerate}
+In all three regimes $b = 2N + O(\sqrt{N})$ is even and $b/M^2 \to 1 + \delta$, while $\theta = (N - \ell)/k \in (0, 1)$ for all sufficiently large $N$. By Lemma~\ref{lem:construction} (applied in a 2D plane embedded in $\mathbb{R}^d$, $d \ge 2$) and Lemma~\ref{lem:smoothing} (with full $d$-dimensional balls whose radii may depend on $N$ and $\theta$), we obtain a smooth density $\rho \in C_c^\infty(\mathbb{R}^d)$ of mass $N$ for which every optimal plan has support $\{\ell, u\}$ with $u = \ell + k$ and $\Pr(X = u) = \theta$.
+
+Translating and dilating $\rho$ by $\lambda > 0$ fits its support inside any prescribed nonempty bounded open set $\Omega \subset \mathbb{R}^d$. Because dilation by $\lambda$ scales every Coulomb cost by $\lambda^{-1}$ and maps feasible plans bijectively onto feasible plans, the set of optimal particle-number laws is preserved identically. Finally,
+\[
+  \lim_{N \to \infty} \frac{k}{\sqrt{2N}} \;=\; \frac{1 - 2\epsilon}{\sqrt{1 + \delta}}.
+\]
+Taking the $\liminf$ over all real $N \to \infty$ of each of the four normalized suprema---$(u-\ell)/\sqrt{2N}$, $(u-N)/\sqrt{2N}$, $(N-\ell)/\sqrt{2N}$, and $\Var X / (N/2)$---and then letting $\epsilon, \delta \downarrow 0$ yields lower limits at least~$1$. The bounds in Theorem~\ref{thm:strict-bound} supply the matching upper limits even over arbitrary finite-cost intensities, completing the proof of Theorem~\ref{thm:sharp-constants} (see Figure~\ref{fig:mechanism}(a) for the arcsine-law satellite geometry). \qed
+
+\begin{figure}[t]
+\centering
+{\footnotesize\textbf{(a) Theorem~\ref{thm:sharp-constants} geometry:} arcsine-law satellites $\sigma'(x)$ above alternating backbone (cross-cut integral $1/2$)}\\[3pt]
+\begin{tikzpicture}
+\begin{axis}[
+  name=arcsineax,
+  scale only axis,
+  width=11.8cm,
+  height=2.65cm,
+  xmin=0, xmax=1,
+  ymin=0, ymax=3.15,
+  xtick={0, 0.067, 0.25, 0.371, 0.5, 0.75, 0.933, 1},
+  xticklabels={$0$, $q(\epsilon)$, $0.25$, $z$, $0.5$, $0.75$, $q(1{-}\epsilon)$, $1$},
+  ytick={0, 1, 2, 3},
+  tick label style={font=\scriptsize},
+  ylabel={Arcsine density\\$\sigma'(x)$},
+  ylabel style={align=center},
+  label style={font=\footnotesize\bfseries},
+  grid=major,
+  grid style={black!8},
+  clip=true,
+]
+  \fill[unknownK!65] (axis cs:0, 0) rectangle (axis cs:0.067, 3.15);
+  \fill[unknownK!65] (axis cs:0.933, 0) rectangle (axis cs:1, 3.15);
+
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.067, 0) -- (axis cs:0.067, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.146, 0) -- (axis cs:0.146, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.250, 0) -- (axis cs:0.250, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.371, 0) -- (axis cs:0.371, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.500, 0) -- (axis cs:0.500, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.629, 0) -- (axis cs:0.629, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.750, 0) -- (axis cs:0.750, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.854, 0) -- (axis cs:0.854, 3.15);
+  \draw[archBlue!30, line width=0.55pt] (axis cs:0.933, 0) -- (axis cs:0.933, 3.15);
+
+  \addplot[archBlue, line width=1.6pt, domain=0.014:0.986, samples=120] {1/(3.14159265*sqrt(x*(1-x)))};
+  \draw[failsK, dashed, line width=1.25pt] (axis cs:0.371, 0) -- (axis cs:0.371, 3.15);
+
+  \addplot[only marks, mark=*, mark size=2.3pt, archBlue] coordinates {
+    (0.1045, 1.04) (0.1965, 0.80) (0.3092, 0.69) (0.4349, 0.64)
+    (0.5651, 0.64) (0.6908, 0.69) (0.8035, 0.80) (0.8955, 1.04)
+  };
+
+  \node[font=\scriptsize\bfseries, text=failsK, anchor=west, align=left, fill=white, fill opacity=0.94, text opacity=1, inner sep=1.8pt, rounded corners=1.5pt]
+    at (axis cs:0.395, 2.38) {Cut $z$: $\displaystyle\int_{x<z<y}\!\frac{d\sigma(x)\,d\sigma(y)}{y-x} = \frac{1}{2}$};
+  \node[font=\scriptsize, text=black!75, anchor=west, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.2pt]
+    at (axis cs:0.395, 1.25) {Equal-mass cells ($k = M - 2\lceil \epsilon M\rceil$ kept)};
+\end{axis}
+
+\begin{axis}[
+  at={(arcsineax.south west)},
+  anchor=north west,
+  yshift=-0.52cm,
+  scale only axis,
+  width=11.8cm,
+  height=1.95cm,
+  xmin=0, xmax=1,
+  ymin=0, ymax=1.65,
+  hide axis,
+  clip=false,
+]
+  \draw[black!25, fill=archBlue!4, rounded corners=2pt] (axis cs:0, 0) rectangle (axis cs:1, 1.65);
+  \draw[black!55, line width=0.7pt] (axis cs:0.04, 0.50) -- (axis cs:0.96, 0.50);
+  \addplot[only marks, mark=*, mark size=1.7pt, failsK] coordinates {
+    (0.040,0.50) (0.106,0.50) (0.171,0.50) (0.237,0.50) (0.303,0.50) (0.369,0.50) (0.434,0.50)
+    (0.500,0.50) (0.566,0.50) (0.631,0.50) (0.697,0.50) (0.763,0.50) (0.829,0.50) (0.894,0.50) (0.960,0.50)
+  };
+  \addplot[only marks, mark=*, mark size=1.7pt, archBlue] coordinates {
+    (0.073,0.50) (0.139,0.50) (0.204,0.50) (0.270,0.50) (0.336,0.50) (0.401,0.50) (0.467,0.50)
+    (0.533,0.50) (0.599,0.50) (0.664,0.50) (0.730,0.50) (0.796,0.50) (0.861,0.50) (0.927,0.50)
+  };
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.1045, 0.50) -- (axis cs:0.1045, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.1965, 0.50) -- (axis cs:0.1965, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.3092, 0.50) -- (axis cs:0.3092, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.4349, 0.50) -- (axis cs:0.4349, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.5651, 0.50) -- (axis cs:0.5651, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.6908, 0.50) -- (axis cs:0.6908, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.8035, 0.50) -- (axis cs:0.8035, 1.05);
+  \draw[archTeal!70, densely dotted, line width=0.65pt] (axis cs:0.8955, 0.50) -- (axis cs:0.8955, 1.05);
+  \addplot[only marks, mark=*, mark size=2.6pt, archTeal] coordinates {
+    (0.1045,1.05) (0.1965,1.05) (0.3092,1.05) (0.4349,1.05) (0.5651,1.05) (0.6908,1.05) (0.8035,1.05) (0.8955,1.05)
+  };
+  \draw[failsK, dashed, line width=1.1pt] (axis cs:0.371, 0.02) -- (axis cs:0.371, 1.63);
+  \draw[<->, black!75, line width=0.75pt] (axis cs:0.026, 0.50) -- (axis cs:0.026, 1.05) node[midway, right, font=\scriptsize, inner sep=1.5pt] {$h$};
+  \node[font=\scriptsize\bfseries, text=archTeal!90!black, anchor=west] at (axis cs:0.385, 1.42) {Satellites $(t_j, h)$ ($s=-1$, cut gain $\le 1{-}\gamma{+}o(1)$)};
+  \node[font=\scriptsize, text=black!80, anchor=west] at (axis cs:0.39, 0.20) {Alternating backbone $(i, 0)$, $s^0_i = (-1)^i$};
+\end{axis}
+\end{tikzpicture}
+
+\medskip
+{\footnotesize\textbf{(b) Theorem~\ref{thm:twelve-protons} $12$-proton ion:} exact $64$-mask energy $U_n = \min_{|S|=n} U(S)$ and $n{=}3$ nonconvexity gap}\\[3pt]
+\begin{tikzpicture}
+\begin{axis}[
+  scale only axis,
+  width=11.8cm,
+  height=4.05cm,
+  xmin=-0.35, xmax=6.35,
+  ymin=-4.30, ymax=0.45,
+  xtick={0, 1, 2, 3, 4, 5, 6},
+  ytick={-4.0, -3.5, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5, 0.0},
+  tick label style={font=\scriptsize},
+  xlabel={Electron count $n$ (in $12$-proton positive ion, $L \ge 10^{60}$)},
+  ylabel={Scaled grand energy\\$U_n = \min_{|S|=n} U(S)$},
+  ylabel style={align=center},
+  label style={font=\footnotesize\bfseries},
+  grid=major,
+  grid style={black!10},
+  clip=false,
+]
+  \addplot[archBlue, line width=1.45pt, mark=*, mark size=2.3pt] coordinates {
+    (0, 0.000000) (1, -2.065476) (2, -3.416667) (3, -3.397718) (4, -3.416667) (5, -2.065476) (6, 0.000000)
+  };
+  \draw[holdsK, dashed, line width=1.5pt] (axis cs:2, -3.416667) -- (axis cs:4, -3.416667);
+  \addplot[only marks, mark=*, mark size=3.1pt, holdsK] coordinates {(2, -3.416667) (4, -3.416667)};
+  \addplot[only marks, mark=diamond*, mark size=3.2pt, failsK] coordinates {(3, -3.397718)};
+
+  \node[font=\scriptsize\bfseries, text=holdsK!85!black, anchor=north east] at (axis cs:1.78, -3.54) {$n{=}2$ ($A$): $-\frac{41}{12}$};
+  \node[font=\scriptsize\bfseries, text=holdsK!85!black, anchor=north west] at (axis cs:4.22, -3.54) {$n{=}4$ ($B{\cup}C$): $-\frac{41}{12}$};
+  \node[font=\scriptsize, text=black!80, anchor=north, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (axis cs:3.00, -3.74) {Lower convex hull skips $n{=}3$};
+
+  \draw[black!45, densely dotted, line width=0.8pt] (axis cs:1.80, -3.50) rectangle (axis cs:4.20, -3.32);
+  \draw[-{Stealth[length=4pt]}, black!55, line width=0.8pt] (axis cs:3.00, -3.32) -- (axis cs:2.55, -2.14);
+\end{axis}
+
+\begin{axis}[
+  at={(3.55cm, 1.94cm)},
+  scale only axis,
+  width=4.85cm,
+  height=1.45cm,
+  xmin=1.70, xmax=6.55,
+  ymin=-3.423, ymax=-3.390,
+  xtick={2, 3, 4},
+  ytick={-3.4167, -3.3977},
+  yticklabels={$-3.4167$, $-3.3977$},
+  tick label style={font=\tiny},
+  axis background/.style={fill=white},
+  axis line style={black!65},
+  title={\tiny\bfseries Zoom on $n \in \{2,3,4\}$ (exact $64$-mask gap)},
+  title style={yshift=-5pt},
+]
+  \addplot[archBlue, line width=1.2pt] coordinates {(2, -3.416667) (3, -3.397718) (4, -3.416667)};
+  \draw[holdsK, dashed, line width=1.25pt] (axis cs:2, -3.416667) -- (axis cs:4, -3.416667);
+  \addplot[only marks, mark=*, mark size=2.4pt, holdsK] coordinates {(2, -3.416667) (4, -3.416667)};
+  \addplot[only marks, mark=diamond*, mark size=2.7pt, failsK] coordinates {(3, -3.397718)};
+  \draw[<->, failsK, line width=1.0pt] (axis cs:3.0, -3.4162) -- (axis cs:3.0, -3.3982);
+  \node[font=\tiny\bfseries, text=failsK, anchor=west, align=left, fill=white, fill opacity=0.92, text opacity=1, inner sep=1pt] at (axis cs:3.55, -3.401) {$+0.01895$\\[-1pt](quantum $> 0.016/L$)};
+  \draw[-{Stealth[length=3pt]}, failsK, line width=0.65pt] (axis cs:3.53, -3.404) -- (axis cs:3.08, -3.407);
+\end{axis}
+\end{tikzpicture}
+\caption{Geometric and energetic mechanisms behind Theorems~\ref{thm:sharp-constants} and~\ref{thm:twelve-protons}. \textbf{(a)} In Theorem~\ref{thm:sharp-constants}, $k = M - 2\lceil\epsilon M\rceil$ satellites at height $h$ sit at the conditional means of equal-mass arcsine cells on $(0,1)$ (discarding the shaded outer $\epsilon$-caps) above an alternating backbone $(i,0)$: the exact scale-invariant identity $\int_{x<z<y} d\sigma(x)\,d\sigma(y)/(y-x) = 1/2$ bounds every satellite cut gain by $1 - \gamma + o(1)$, strictly below the backbone phase-wall penalty. \textbf{(b)} Exact $64$-mask scaled grand-canonical energy $U_n = \min_{|S|=n} U(S)$ for the six-site $12$-proton positive ion of Theorem~\ref{thm:twelve-protons} (\texttt{coulomb\_check.py}): $n = 2$ ($A$) and $n = 4$ ($B \cup C$) tie uniquely at $m_* = -41/12$, while the zoomed inset displays $n = 3$ strictly above the lower convex hull chord by $+0.01895$ ($E(3) - \frac{1}{2}(E(2)+E(4)) > 0.016/L$ for all $L \ge 10^{60}$). The same $(2,4)$ support attains both Theorem~\ref{thm:strict-bound} variance offsets: $\operatorname{Var} X = 1 = (N-1)/2$ at $N = 3$ and $\operatorname{Var} X = 15/16 = N/2 - 7/16$ at $N = 11/4$.}
+\label{fig:mechanism}
+\end{figure}
+
+\section{Programmable all-proton realization and macroscopic positive-ion jumps}\label{sec:thm3}
+
+We now pass from classical Coulomb GCOT to the exact three-dimensional nonrelativistic spin-$1/2$ fermionic Schr\"odinger Hamiltonian~\eqref{eq:quantum-H} with clamped unit-charge protons.
+
+\needspace{5\baselineskip}
+\subsection{Realization of arbitrary prices on a finite site set}\label{subsec:price-realization}
+
+\begin{proposition}[Programmable dimer realization of arbitrary site prices]\label{prop:price-realization}
+Fix $m$ distinct sites $x_1, \dots, x_m \in \mathbb{R}^3$ and arbitrary real prices $P_1, \dots, P_m \in \mathbb{R}$. Let $w_{ij} = |x_i - x_j|^{-1}$, $D_i = \sum_{j \ne i} w_{ij}$,
+\[
+  U_P(S) \;=\; \sum_{\substack{i < j \\ i, j \in S}} w_{ij} - \sum_{i \in S} P_i, \qquad d_i \;=\; 2 D_i - P_i.
+\]
+Fix a unit vector $e_3 \in \mathbb{R}^3$ \textup{(}normal to the site plane when the sites are planar\textup{)}, and for large $L > 0$ place two unit-charge protons per site at
+\begin{equation}\label{eq:dimer-positions}
+  R_i \;=\; L^{4/5} + d_i L^{3/5}, \qquad
+  Y_{i,\pm} \;=\; L x_i \pm \frac{1}{2} R_i e_3, \qquad
+  e_L \;=\; -\frac{1}{2} - L^{-4/5}.
+\end{equation}
+Then as $L \to \infty$ \textup{(}with implied constants depending on the fixed sites and prices\textup{)}:
+\begin{enumerate}
+  \item For every $0 \le n \le m$,
+  \begin{equation}\label{eq:E-L-expansion}
+    E_L(n) \;=\; n e_L + L^{-1} \min_{|S| = n} U_P(S) + O(L^{-16/15}).
+  \end{equation}
+  \item For every fixed $C > 0$, uniformly over all $|\mu - e_L| \le C/L$ and all integers $n > m$,
+  \[
+    E_L(n) - \mu n \;\ge\; -m C'/L + \min\bigl\{1/3,\, L^{-4/5}/2 - C'/L\bigr\},
+  \]
+  where $C' > 0$ depends only on $C$, the sites, and the prices \textup{(}in particular, $E_L(n) - \mu n$ exceeds any fixed multiple of $1/L$ uniformly in $n > m$ for sufficiently large $L$\textup{)}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All $R_i$ are positive and all $2m$ protons are distinct for large $L$. Put $T = L^{8/15}$. For sufficiently large $L$, the $2m$ balls $B(Y_{i,\pm}, 2T)$ of radius $2T$ around individual protons are pairwise disjoint. Construct a quadratic partition of unity on $\mathbb{R}^3$ consisting of one ball cutoff $\chi_{i,\pm}$ per proton and one exterior cutoff $\chi_{\mathrm{ext}}$: inside each ball $B(Y_{i,\pm}, 2T)$, define the angle $\varphi(r)$ to be $0$ on $[0, T]$, linear from $0$ to $\pi/2$ on $[T, 2T]$, and $\pi/2$ for $r \ge 2T$; set $\chi_{i,\pm}(y) = \cos\varphi(|y - Y_{i,\pm}|)$ and $\chi_{\mathrm{ext}}(y) = \sin\varphi(|y - Y_{i,\pm}|)$ there, with $\chi_{\mathrm{ext}} = 1$ outside all balls. Thus $\chi_{\mathrm{ext}}^2 + \sum_{i,\pm} \chi_{i,\pm}^2 = 1$ and
+\[
+  \frac{1}{2}\left(|\nabla\chi_{\mathrm{ext}}|^2 + \sum_{i,\pm} |\nabla\chi_{i,\pm}|^2\right) \;\le\; \frac{\pi^2}{8T^2}
+\]
+almost everywhere. Taking the product partition over all $n$ electron variables and expanding the kinetic energy in the quadratic-form sense on $H^1(\mathbb{R}^{3n})$ via the IMS localization formula for this Lipschitz partition of unity subtracts at most $\pi^2/(8T^2)$ per electron, producing a sum of localized pieces whose squared $L^2$-norms sum to~$1$. Lower bounds proved on each localized piece do not require antisymmetry of that piece.
+
+\medskip\noindent\textbf{One-body and pair estimates in proton balls.}
+Consider an electron localized in $B(Y_{i,+}, 2T)$ (or symmetrically $B(Y_{i,-}, 2T)$). The kinetic energy plus attraction to its center proton $Y_{i,\pm}$ is bounded below by the hydrogen ground-state energy $-1/2$. Because $T/R_i^2 = O(L^{-16/15})$ and $(R_i - L^{4/5})^2 / L^{12/5} = O(L^{-6/5})$, the attraction to the partner proton $Y_{i,\mp}$ at site $i$ satisfies uniformly
+\[
+  -\frac{1}{|y - Y_{i,\mp}|}
+  \;=\; -\frac{1}{R_i} + O\!\left(\frac{T}{R_i^2}\right)
+  \;=\; -L^{-4/5} + d_i L^{-1} + O(L^{-16/15}).
+\]
+For any remote site $j \ne i$, put $z = y - L x_j$, so $|z|$ is bounded below by a positive multiple of $L$. By symmetry of the remote dimer $Y_{j,\pm} = L x_j \pm \frac{1}{2} R_j e_3$, the dipole terms cancel, and since the Hessian of $|z|^{-1}$ has operator norm $2|z|^{-3}$, Taylor's formula gives
+\[
+  \frac{1}{|z - \tfrac{1}{2}R_j e_3|} + \frac{1}{|z + \tfrac{1}{2}R_j e_3|}
+  \;=\; \frac{2}{|z|} + O\!\left(\frac{R_j^2}{L^3}\right)
+  \;=\; \frac{2}{|z|} + O(L^{-7/5}).
+\]
+Replacing $y$ by $L x_i$ in $|y - L x_j|^{-1}$ incurs a separate error $O\bigl((R_i + T)/L^2\bigr) = O(L^{-6/5})$. Summing over $j \ne i$ gives total remote nuclear attraction $-2 D_i / L + O(L^{-6/5})$. Similarly, two electrons in balls belonging to distinct sites $i \ne j$ repel by $w_{ij}/L + O(L^{-6/5})$ uniformly. Including the localization loss $\pi^2/(8T^2) = O(L^{-16/15})$, each ball electron at site $i$ obeys the one-body lower bound
+\[
+  -\frac{1}{2} - L^{-4/5} + \frac{d_i - 2D_i}{L} - O(L^{-16/15})
+  \;=\; e_L - \frac{P_i}{L} - O(L^{-16/15}).
+\]
+
+For the matching upper bound for any subset $S \subset \{1, \dots, m\}$, form a normalized Slater determinant using one cutoff hydrogen orbital $c_T \chi_{i,+}(y) \pi^{-1/2} e^{-|y - Y_{i,+}|}$ at each site $i \in S$ (with identical spin). Because the ball supports are pairwise disjoint, all exchange integrals vanish, and integration by parts in the hydrogen equation (detailed explicitly in Section~\ref{subsec:loc-twelve}) bounds the excess one-body kinetic+center energy by $O(T^{-2}) = O(L^{-16/15})$, yielding $E_L(|S|) \le |S| e_L + L^{-1} U_P(S) + O(L^{-16/15})$.
+
+\medskip\noindent\textbf{Uniform exclusion of extra occupations.}
+Fix $C > 0$ and any $\mu$ with $|\mu - e_L| \le C/L$. Every exterior electron has kinetic energy $\ge 0$ and total nuclear attraction $\ge -2m/T$, so its grand one-body cost (including localization loss) is at least
+\[
+  -\frac{2m}{T} - \frac{\pi^2}{8T^2} - \mu \;>\; \frac{1}{3}
+\]
+for large $L$. Every ball electron has grand one-body cost bounded below by $-C'/L$, with $C'$ independent of the total electron count $n$. All electrons assigned to balls of the same site $i$ lie within mutual distance $R_i + 4T \le 2 L^{4/5}$ (including multiple electrons at the same proton), so each same-site pair repels by at least $L^{-4/5}/2$. Retaining one one-body charge $-C'/L$ per occupied site and using $\binom{j}{2} \ge (j - 1)_+$ for any site carrying $j \ge 1$ electrons (discarding all other nonnegative repulsions), every localized pattern containing either an exterior electron or a doubly-occupied site has grand energy bounded below by
+\[
+  -\frac{m C'}{L} + \min\left\{\frac{1}{3},\, \frac{1}{2}L^{-4/5} - \frac{C'}{L}\right\}.
+\]
+This bound is uniform in $n \ge 0$ because the excess charges $1/3$ and $\frac{1}{2} L^{-4/5} - C'/L$ are positive for large $L$. For $n > m$, every localized pattern is excluded, proving~(2). For $0 \le n \le m$, setting $\mu = e_L$ shows that excluded patterns exceed the trial upper bound for large $L$, while the remaining patterns place at most one electron at each site, yielding the lower bound in~\eqref{eq:E-L-expansion}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:macro-jump}}\label{subsec:proof-thm3}
+
+Fix $0 < \epsilon < 1/4$ and $0 < \delta < 1$. For any sufficiently large integer $N$, round $\sqrt{2N/(1+\delta)}$ down to an even integer $M$, put $k = M - 2\lceil \epsilon M \rceil$ (even), and set $b = 2N - k$ (even) so that $m = b + k = 2N$. Apply Lemma~\ref{lem:construction} to obtain $m = 2N$ planar sites in $\mathbb{R}^2 \times \{0\} \subset \mathbb{R}^3$ for which $U_P$ with half-degree prices $P_i = D_i/2$ (hence $d_i = 3D_i/2$) has exactly two minimizing subsets, complementary of sizes $\ell = b/2 = N - k/2$ and $u = b/2 + k = N + k/2$, with a strictly positive gap $g > 0$ to every other subset.
+
+Apply Proposition~\ref{prop:price-realization} to these $m = 2N$ sites (producing $2m = 4N$ protons) and set
+\[
+  \mu_L \;=\; \frac{E_L(u) - E_L(\ell)}{u - \ell} \;=\; e_L + O(L^{-16/15}).
+\]
+By construction, $n = \ell$ and $n = u$ tie exactly for $E_L(n) - \mu_L n$. Because $U_P(S) \ge U_P(S_+) + g$ for every subset with $|S| \notin \{\ell, u\}$,~\eqref{eq:E-L-expansion} shows that every count $0 \le n \le 2N$ with $n \notin \{\ell, u\}$ has strictly larger grand energy for sufficiently large $L$, while Proposition~\ref{prop:price-realization}(2) excludes all $n > 2N$ uniformly. Moreover, since $E_L(n) - E_L(n-1) = e_L + O(1/L) \to -1/2 < 0$ for each $1 \le n \le 2N$, we have $E_L(n) < E_L(n-1)$ throughout $1 \le n \le 2N$; by the fermionic Hunziker--van Winter--Zhislin theorem~\cite[Eq.~(1.5)]{Lew18} (see also~\cite[\S XIII.5, Theorem~XIII.17]{RS78}), the essential spectrum of $H_{L,n}$ satisfies $\inf\sigma_{\mathrm{ess}}(H_{L,n}) = E_L(n-1)$, so every sector $1 \le n \le 2N$ has a bound ground state strictly below its ionization threshold.
+
+To assemble a single family across all sufficiently large integers $N$ with $k/\sqrt{2N} \to 1$, pick a sequence $(\epsilon_j, \delta_j) \downarrow (0, 0)$ and use the $j$-th parameter pair beyond a successively larger integer threshold $N_j$ where $k/\sqrt{2N}$ lies within $1/j$ of $(1 - 2\epsilon_j)/\sqrt{1 + \delta_j}$, until $N_{j+1}$. Choosing $L$ sufficiently large \emph{after} fixing the geometry at each $N$ requires no uniform lower bound on $g$ as $N$ grows, and makes the minimum proton separation arbitrarily large. \qed
+
+\subsection{Proof of Proposition~\ref{prop:quant-integer}}\label{subsec:proof-quant}
+
+We now extract quantitative uniform estimates to take $(\epsilon, \delta) \to (0,0)$ simultaneously with $N \to \infty$ and integer proton coordinates. Put $\lambda = \log N$, $\epsilon = 1/\lambda$, $\delta = 2048/\lambda$, and $h = \lambda/20$. Round $\sqrt{2N/(1+\delta)}$ down to an even integer $M$, retain $k = M - 2\lceil \epsilon M \rceil$ satellites, and take $b = 2N - k$. Then $k = \sqrt{2N}\bigl(1 - O(1/\lambda)\bigr)$ and $b/M^2 = 1 + \delta + O(N^{-1/2})$.
+
+In Lemma~\ref{lem:construction}, take $R$ to be the smallest even integer exceeding $8/\gamma$, where $\gamma = \delta/(1 + \delta) \sim 2048/\lambda$. On $[\epsilon, 1 - \epsilon]$, the arcsine quantile derivative $\frac{\pi}{2}\sin(\pi v)$ is bounded below by $c_0/\lambda$, and $\sin^2(\pi \epsilon/2) \ge \epsilon^2$. Consequently, the rounded centers $t_j$ satisfy spacing $t_{j+1} - t_j \ge c_1 \sqrt{N}/\lambda$ (which exceeds $2R + 1$ for large $N$) and endpoint margin $\min(t_1, b - t_k) \ge c_2 N / \lambda^2$. Tracing the constants in Steps~1--4 of Lemma~\ref{lem:construction}:
+\begin{itemize}
+  \item The rounding loss in~\eqref{eq:cut-bound} is $O(\lambda / \sqrt{N})$.
+  \item Both the satellite row sum $\eta_M$ and the non-nearest field error per wall are $O(\lambda^2 / \sqrt{N})$.
+  \item The alternating-series tail error $|\beta_j - \beta|$ is $O(\lambda^2 / N)$.
+  \item Keeping only the $q = 0$ term over $1/h \le v \le 2/h$ in~\eqref{eq:beta-poisson} gives
+  \[
+    \beta \;\ge\; \int_{1/h}^{2/h} \frac{e^{-h^2 v - \pi^2/(4v)}}{v}\,dv
+    \;\ge\; (\log 2)\exp\!\left(-\bigl(2 + \tfrac{\pi^2}{4}\bigr) h\right)
+    \;\ge\; (\log 2) N^{-1/4},
+  \]
+  since $(2 + \pi^2/4)/20 < 0.2234 < 1/4$.
+\end{itemize}
+Because $2/h = 40/\lambda$ while $\gamma/6 \sim 1024/(3\lambda)$, the coefficients of $W$ and $J$ in the combined lower bound are at least $c'/\lambda$, and the coefficient of $Q$ is at least $c'' N^{-1/4}$. Every sign word outside $\{\pm s^0\}$ has $W + Q \ge 1$. Dividing by~$4$ via~\eqref{eq:U-F-relation} gives a discrete priced energy gap $g \ge c_3 N^{-1/4}$.
+
+Now set $m = 2N$ and $L = m^{45}$, and round every proton coordinate of~\eqref{eq:dimer-positions} to the nearest integer, perturbing each proton by at most $1$ in Euclidean distance. Since distinct sites are at distance at least~$1$, we have $D_i \le m$ and $|d_i| \le 2m$, so $R_i / L^{4/5} \to 1$ uniformly as $N \to \infty$. Tracking $m$-dependence in Proposition~\ref{prop:price-realization}:
+\begin{itemize}
+  \item The quadratic remainder in the expansion of $1/R_i$ is $O(m^2 L^{-6/5})$ per electron; the extra unit rounding shifts fit strictly inside the $O(T)$ near-distance and $O(L^{4/5})$ remote-distance tolerances.
+  \item The localization and partner errors per electron are $O(L^{-16/15})$, and each remote electron--nucleus or electron--electron interaction error is $O(L^{-6/5})$.
+  \item Summing over at most $m$ electrons and $m^2$ pairs, after multiplying by $L$ the total good-pattern error in either direction is at most
+  \[
+    O\bigl(m L^{-1/15} + m^3 L^{-1/5}\bigr) \;=\; O\bigl(m^{-2}\bigr).
+  \]
+\end{itemize}
+For $|\mu - e_L| \le 1/L$, the scaled one-body lower bound in a ball is $-O(m)$, an exterior electron costs at least $L/3$ (as $m/T = m^{-23} \to 0$), and each excess same-site occupation costs at least $L^{1/5}/2 - O(m) = \tfrac{1}{2}m^9 - O(m)$ in scaled units, dominating the at most $O(m^2)$ one-body credit from the first occupations. The scaled tying slope $L(\mu_L - e_L)$ is $O(m^{-2}/k)$, so passing from $e_L$ to $\mu_L$ changes any good grand energy in scaled units by at most $O(m^{-1})$. Since $m^{-1} \ll c_3 N^{-1/4}$, the discrete gap survives with uniform margin at least $c N^{-1/4}/L$. Finally, all site coordinates are $O(m)$, so the integer proton coordinates have size $O(m L) = O(N^{46})$. \qed
+
+\subsection{Relation to molecular convexity}\label{subsec:relation}
+
+Lewin~\cite[\S 2.1.3, p.~373, Open Problem~2]{Lew25} asks to ``Find the class of external potentials $V$'s for which the energy $N \mapsto E(V, N)$ is convex'', separating the Parr--Yang conjecture for general atoms and molecules from the single-atom question. Di Marino, Lewin, and Nenna~\cite[arXiv p.~9]{DLN24} disproved convexity using six nuclei with small fractional charges and noted that their multiscale construction yields larger jumps; in their transport paper~\cite[arXiv pp.~29, 43]{DLN25}, they excluded $(1,3)$ and proved adjacent-count convexity in one dimension. He~\cite{He26} analyzed the discrete problem up to five sites, and Mart\'inez Gonz\'alez and Ayers~\cite{MGA26} proposed nonconvex molecular anion candidates (in contrast to our rigorous clamped all-proton positive ions).
+
+Paliwal~\cite{Pal26} presented a candidate ten-proton counterexample at $17$ electrons (negative ions) together with a family having many separate violations. Exchanging particles and vacancies shows that simple positive-ion nonconvexity already follows from that ten-proton discrete geometry: for ten well-separated single protons, single-proton IMS localization at scale $T = L^{2/3}$ suppresses repeat occupations at cost $\gtrsim T^{-1} \gg L^{-1}$, and adding back the constant nuclear repulsion leaves, to leading order, the Coulomb interaction of the vacant sites via $1 - n_i - n_j + n_i n_j = (1 - n_i)(1 - n_j)$ for $n_i \in \{0, 1\}$, so a seven-site minimum among ten sites corresponds equally to seven extra hydride occupations or seven vacancies with three electrons in the single-occupation regime. That interpretation is our observation; we claim no priority for simple integer-charge nonconvexity. Our quantum contributions are arbitrary site-price programmability with clamped unit-charge protons (Proposition~\ref{prop:price-realization}), macroscopic single consecutive jumps of width $k - 1 \sim \sqrt{2N}$ in positive ions (Theorem~\ref{thm:macro-jump} and Proposition~\ref{prop:quant-integer}), and the elementary explicit twelve-proton certificate below. Neither the full classification of external potentials nor convexity for individual atoms follows.
+
+\section{An explicit twelve-proton positive ion and classical sharpness}\label{sec:thm4}
+
+In this section we prove Theorem~\ref{thm:twelve-protons} and complete the sharpness proof of Theorem~\ref{thm:strict-bound}. All inequalities below use unordered electron pairs and atomic units.
+
+\subsection{The discrete gap on six sites}\label{subsec:discrete-gap}
+
+For the six sites $A = \{(\pm 7/10, 0)\}$, $B = \{(\pm 17/10, 0)\}$, and $C = \{(0, \pm \sqrt{51}/10)\}$ in the $xy$-plane~\cite[Fig.~2 and Eq.~(22)]{DLN24}, let $w_{ij} = |x_i - x_j|^{-1}$ and $D_i = \sum_{j \ne i} w_{ij}$. Under half-degree prices ($U = U_{D/2}$), the priced energy of a subset $S \subset A \cup B \cup C$ is
+\[
+  U(S) \;=\; \sum_{\substack{i < j \\ i, j \in S}} w_{ij} - \frac{1}{2}\sum_{i \in S} D_i
+  \;=\; -\frac{1}{2} \sum_{i \in S,\, j \notin S} w_{ij}.
+\]
+We prove that $A$ and $B \cup C$ are the unique minimizers of $U$, with $m_* = U(A) = U(B \cup C) = -41/12$, and that every other subset satisfies $U(S) > m_* + 0.018$.
+
+The three within-pair weights are $a = 5/7$ (inside $A$), $b = 5/17$ (inside $B$), and $c = 5/\sqrt{51}$ (inside $C$). Between $A$ and $B$, the weights are $1$ for equal horizontal signs and $5/12$ for opposite signs. All four $A$--$C$ weights equal $1$, and all four $B$--$C$ weights equal $w_{BC} = \sqrt{5/17}$. In particular, every pairwise site distance is at least $1$, and squaring and clearing denominators yields the rational upper bounds
+\[
+  a \;<\; \frac{7143}{10000}, \qquad
+  b \;<\; \frac{2942}{10000}, \qquad
+  c \;<\; \frac{7002}{10000}, \qquad
+  w_{BC} \;<\; \frac{5424}{10000}.
+\]
+The reference cut separating $A$ from $B \cup C$ has crossing weight $4 \cdot 1 + 2(1 + 5/12) = 41/6$, giving $U(A) = U(B \cup C) = -41/12$. Comparing every cut $(S, S^c)$ against $41/6$:
+\begin{itemize}
+  \item \emph{$A$ stays on one side:} let $p \in \{0,1,2\}$ and $q \in \{0,1,2\}$ be the numbers of sites of $B$ and $C$, respectively, on the side containing $A$. A direct count shows that the drop in crossing weight below $41/6$ equals
+  \[
+    p\left(\frac{17}{12} - b - 2w_{BC}\right) + q(2 - c - 2w_{BC}) + b p(p - 1) + c q(q - 1) + 2 w_{BC} p q.
+  \]
+  From the rational bounds above, $\frac{17}{12} - b - 2w_{BC} > 0.036$ and $2 - c - 2w_{BC} > 0.036$, while all remaining terms are nonnegative. Thus any $(p, q) \ne (0, 0)$ drops the cut weight by more than $0.036$.
+  \item \emph{$A$ splits, and at least one of $B$ or $C$ splits:} then exactly two $B$--$C$ edges cross, the $A$--$C$ crossing weight is $2$, and the $A$--$B$ crossing weight is at most $2$, so the total crossing weight is at most
+  \[
+    a + b + c + 4 + 2w_{BC} \;<\; \frac{67935}{10000} \;<\; \frac{41}{6} - 0.036.
+  \]
+  \item \emph{Only $A$ splits \textup{(}so $B$ and $C$ each stay whole\textup{)}:} then no $B$--$B$ or $C$--$C$ edge crosses, the $A$--$B$ contribution is $1 + 5/12 = 17/12$, the $A$--$C$ contribution is $2$, and at most four $B$--$C$ edges cross, giving total crossing weight at most
+  \[
+    a + \frac{17}{12} + 2 + 4w_{BC} \;<\; \frac{41}{6} - 0.036.
+  \]
+\end{itemize}
+Hence only the two orientations of $(A, B \cup C)$ achieve $41/6$, and every other subset satisfies $U(S) > -41/12 + 0.018$.
+
+\subsection{Localization at individual protons}\label{subsec:loc-twelve}
+
+Because $m = 6$ is fixed, choosing $R_i = L/(B_0 - 3D_i/2)$ makes $1/R_i$ exact with zero Taylor remainder, permitting the simpler localization scale $T = L^{2/3}$ and explicit constants. Set $e_L = -1/2 - B_0/L$, where $B_0 = 10^6$ and $L \ge 10^{60}$, so that $T/L = L/T^2 \le 10^{-20}$. Because $D_i \le 5$, the nominal dimer separation satisfies $L/B_0 \le R_i < 2L/B_0$, and the twelve balls $B(Y_{i,\pm}, 2T)$ centered at the actual perturbed protons are pairwise disjoint. Use the same radial cosine/sine quadratic partition of unity on $[T, 2T]$ as in Proposition~\ref{prop:price-realization}; its localization error is at most $\pi^2/(8T^2) < 2/T^2$ per electron.
+
+For an electron in a proton ball $B(Y_{i,\pm}, 2T)$, the distance to the partner proton $Y_{i,\mp}$ of the same dimer differs from $R_i$ by at most $2T + 2 \le 3T$. Thus its reciprocal differs from $1/R_i$ by at most
+\[
+  \frac{3T}{R_i(R_i - 3T)} \;\le\; \frac{6 B_0^2 T}{L^2} \;\le\; \frac{6 \cdot 10^{-8}}{L}.
+\]
+For distinct dimers $i \ne j$, the separation vector between either an electron and a remote nucleus or two electrons in their respective balls differs from $L(x_i - x_j)$ (with consistent orientation) by at most $2L/B_0 + 4T + 2 < 3 \cdot 10^{-6} L$. Because $|x_i - x_j| \ge 1$, the reciprocal distance differs from $w_{ij}/L$ by less than $4 \cdot 10^{-6}/L$. In particular, the ten remote protons contribute total error below $4 \cdot 10^{-5}/L$ for each ball electron.
+
+For the kinetic energy and attraction to the center proton in shifted coordinates $y$, let $v(y) = \pi^{-1/2} e^{-|y|}$ be the normalized hydrogen ground state, solving $(-\frac{1}{2}\Delta - |y|^{-1} + \frac{1}{2}) v = 0$ weakly in $H^1(\mathbb{R}^3)$. Testing the weak equation against $|\chi|^2 v \in H^1(\mathbb{R}^3)$ yields the quadratic-form ground-state identity
+\begin{equation}\label{eq:hydrogen-ibp}
+  \frac{1}{2}\int_{\mathbb{R}^3} |\nabla(\chi v)|^2\,dy + \int_{\mathbb{R}^3}\!\left(-\frac{1}{|y|} + \frac{1}{2}\right)|\chi v|^2\,dy
+  \;=\; \frac{1}{2} \int_{\mathbb{R}^3} v(y)^2 |\nabla \chi(y)|^2\,dy
+\end{equation}
+for all complex-valued compactly supported Lipschitz functions $\chi \in W^{1,\infty}_c(\mathbb{R}^3)$. Applying~\eqref{eq:hydrogen-ibp} to $\chi = \phi/v \in W^{1,\infty}_c(\mathbb{R}^3)$ for any $\phi \in C_c^\infty(\mathbb{R}^3)$ and closing the quadratic form yields the lower bound $-1/2$. Choosing $\chi \in W^{1,\infty}_c(\mathbb{R}^3)$ to be the Lipschitz ball cutoff, the right-hand side of~\eqref{eq:hydrogen-ibp} is less than $2/T^2$. Since $T > 2$, we have $\int_{|y| > 2} v(y)^2\,dy = 13 e^{-4} < 1/2$, so $\|\chi v\|_2^2 > 1/2$; dividing by $\|\chi v\|_2^2$ shows that the normalized cutoff orbital has center energy at most $-1/2 + 4/T^2$.
+
+Combining the partner, remote, and kinetic/localization errors, each ball electron at dimer $i$ has one-body lower bound (including localization loss) within $5 \cdot 10^{-5}/L$ of
+\[
+  -\frac{1}{2} - \frac{1}{R_i} - \frac{2 D_i}{L} \;=\; e_L - \frac{D_i}{2L},
+\]
+since $6 \cdot 10^{-8} + 4 \cdot 10^{-5} + 4 L/T^2 < 5 \cdot 10^{-5}$; the normalized cutoff orbital achieves the same error bound from above. For an exterior electron, the one-body lower bound including localization loss is $-12/T - 2/T^2$. Because we sum over all localization outcomes, these lower estimates hold equally for states delocalized across both protons of a dimer.
+
+\subsection{Control of the grand energy in every sector}\label{subsec:twelve-grand}
+
+Call a localization outcome \emph{good} if no electron lies in the exterior and each dimer receives at most one electron. For its occupied set $S \subset A \cup B \cup C$ ($|S| \le 6$), the electronic energy of a normalized localized piece (including localization loss) is bounded below by
+\[
+  |S| e_L + \frac{U(S) - 0.001}{L},
+\]
+since $6(5 \cdot 10^{-5}) + 15(4 \cdot 10^{-6}) < 0.001$. Conversely, a Slater determinant of normalized cutoff orbitals---one at either proton of each dimer in $S$---has disjoint supports (zero exchange terms) and gives the upper bound $E(|S|) \le |S| e_L + (U(S) + 0.001)/L$.
+
+Now take any chemical potential $\mu$ with $|\mu - e_L| \le 1/L$. After subtracting $\mu$ per electron, a ball electron contributes at least $-4/L$ in one-body energy (as $D_i/2 + 1 + 5\cdot 10^{-5} < 4$), whereas an exterior electron contributes at least $1/2 - 1/L - 12/T - 2/T^2 > 1/3$. Two electrons in the same dimer (including the same proton ball) are separated by at most $2L/B_0 + 4T + 2 < 3L/B_0$, so $j$ electrons in one dimer contribute at least $\binom{j}{2} B_0/(3L)$ in pair repulsion. Keeping one charge $-4/L$ per occupied dimer and using $\binom{j}{2} \ge (j - 1)_+$ for excess electrons (discarding all other nonnegative repulsions), every bad outcome has grand energy at least
+\[
+  -\frac{24}{L} + \min\left\{\frac{1}{3},\, \frac{B_0/3 - 4}{L}\right\} \;>\; \frac{100}{L},
+\]
+uniformly in the total electron count $n \ge 0$. Because the localized squared norms sum to~$1$, the minimum over all applicable outcomes lower-bounds the expectation of any normalized state.
+
+Setting $\mu = e_L$ and recalling $U(S) \le 0$, the good bounds and bad-outcome exclusion yield
+\[
+  \left|E(n) - n e_L - \frac{\min_{|S|=n} U(S)}{L}\right| \;\le\; \frac{0.001}{L}, \qquad 0 \le n \le 6.
+\]
+Since $U(S) \in [-41/12, 0]$ and $41/12 + 0.002 < L/2$, we have $E(n) < E(n-1)$ for all $1 \le n \le 6$, so each sector $1 \le n \le 6$ admits a bound ground state strictly below its ionization threshold by the fermionic HVZ theorem~\cite[Eq.~(1.5)]{Lew18} (see also~\cite[\S XIII.5, Theorem~XIII.17]{RS78}). Moreover,
+\[
+  E(3) - \frac{1}{2}\bigl(E(2) + E(4)\bigr) \;>\; \frac{0.018 - 2 \cdot 0.001}{L} \;=\; \frac{0.016}{L},
+\]
+proving~\eqref{eq:twelve-proton-gap}. Finally, because $U(A) = U(B \cup C) = m_*$, the tying chemical potential $\mu_* = (E(4) - E(2))/2$ satisfies $|\mu_* - e_L| \le 0.001/L$. For every count $0 \le n \le 6$ with $n \notin \{2, 4\}$, we have $|n - 2| \le 4$, so its grand energy exceeds the tied value $E(2) - 2\mu_*$ by more than $(0.018 - 0.002 - 4 \cdot 0.001)/L > 0$. For $n > 6$, only bad outcomes occur, giving grand energy $> 100/L > (m_* + 0.003)/L \ge E(2) - 2\mu_*$. This completes the proof of Theorem~\ref{thm:twelve-protons} (see Figure~\ref{fig:mechanism}(b) for the exact $64$-mask energy spectrum and zoomed nonconvexity gap). \qed
+
+\subsection{Equality in the classical finite bounds}\label{subsec:classical-sharpness}
+
+Combining the strict six-site discrete gap of Section~\ref{subsec:discrete-gap} with Lemma~\ref{lem:smoothing} produces smooth compactly supported densities in $\mathbb{R}^d$ (for every $d \ge 2$) whose optimal plans are supported precisely on $\{\ell, u\} = \{2, 4\}$, where $(u - \ell)^2 = 4 = u + \ell - 2$. Taking $\theta = \Pr(X = 4) = 1/2$ gives mean $N = 3$ and $\Var X = 1 = (N - 1)/2$. Taking $\theta = 3/8$ gives mean $N = 11/4$ and $\Var X = \frac{3}{8}\cdot\frac{5}{8}\cdot 4 = \frac{15}{16} = \frac{N}{2} - \frac{7}{16}$. This establishes both sharpness assertions in Theorem~\ref{thm:strict-bound} and demonstrates why the integer-mean hypothesis is necessary.
+
+\section{Discussion}\label{sec:discussion}
+
+Theorems~\ref{thm:strict-bound} and~\ref{thm:sharp-constants} determine the sharp leading fluctuation constants (and attained finite variance offsets) of classical Coulomb grand-canonical optimal transport across every dimension $d \ge 2$, while Theorem~\ref{thm:macro-jump}, Proposition~\ref{prop:quant-integer}, and Theorem~\ref{thm:twelve-protons} transfer these geometries into exact three-dimensional clamped all-proton positive molecular ions. Three natural open questions remain.
+
+\begin{question}[Quantum upper bound]
+Does the three-dimensional quantum ground-state energy $n \mapsto E(V, n)$ for general clamped nuclear potentials $V$ obey a universal $O(\sqrt{N})$ upper bound on the width of a single consecutive convex-hull gap matching Theorem~\ref{thm:strict-bound}, or can quantum kinetic effects allow larger jumps?
+\end{question}
+
+\begin{question}[Minimal proton count and coordinate scale]
+Can the integer nuclear coordinate bound $O(N^{46})$ in Proposition~\ref{prop:quant-integer} be tightened substantially while preserving $k = \sqrt{2N}(1 - o(1))$, and what is the minimum number of clamped unit-charge protons required for a positive-ion convexity violation (at most $12$ rigorously by Theorem~\ref{thm:twelve-protons}, and $10$ via the geometry of~\cite{Pal26})?
+\end{question}
+
+\begin{question}[Single atoms and equilibrium geometries]
+Consistent with Lewin's Open Problem~2~\cite[\S 2.1.3]{Lew25}, convexity of $n \mapsto E(n)$ remains completely open for a single atomic nucleus (Simon's atomic question~\cite[Problem~10A]{Sim84}, discussed in~\cite{Lie83,Lew25}) and for molecules at Born--Oppenheimer equilibrium nuclear geometries, both at fixed equilibrium coordinates and when nuclear positions are re-optimized with the electron count.
+\end{question}
+
+\appendix
+\section{Reproducing the exact-rational finite checks}\label{app:verify}
+
+The companion verification archive contains the standalone zero-dependency Python~3 script \texttt{coulomb\_check.py} (Python~3.9+ standard library, no network access), its expected output \texttt{verify.log}, and a \texttt{SHA256SUMS} manifest. From the extracted directory, running
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 -I -B coulomb_check.py --test > actual.log && cmp actual.log verify.log
+\end{verbatim}
+reproduces \texttt{verify.log} byte-for-byte in under one second; the script prints its own source SHA-256 digest
+\[
+  \texttt{c68f4c7a484cb51f0f7f528233b60af9d2f3df2fa3d5b50a9e38d546e84e0172}.
+\]
+
+\subsection*{Exact-rational interval arithmetic and Theorem~\ref{thm:twelve-protons}}
+For any positive rational squared distance $s$, the script sets $D = 120 \cdot 10^{14}$ and computes $q = \lfloor \sqrt{\lfloor D^2 / s \rfloor}\rfloor$ using exact integer arithmetic, enclosing $1/\sqrt{s}$ in $[q/D, (q+1)/D]$ (collapsing to a point when exact) and verifying the enclosures by squaring. Enumerating all $2^6 = 64$ subsets of the six-site configuration in Theorem~\ref{thm:twelve-protons}, the script certifies that $A$ and $B \cup C$ are the unique minimizers ($U = -41/12$) and encloses the priced energy gap strictly inside
+\[
+  \left[\frac{90\,952\,153\,234\,949}{4\,800\,000\,000\,000\,000},\; \frac{113\,690\,191\,543\,687}{6\,000\,000\,000\,000\,000}\right] \;\subset\; (0.018948,\, 0.018949),
+\]
+with doubled gap $> 36/1000$. It also verifies all rational inequalities for the localization errors, bad-outcome penalties, and tying slope in Theorem~\ref{thm:twelve-protons} for $L \ge 10^{60}$, confirming $E(3) - \tfrac{1}{2}(E(2)+E(4)) > 16/(1000 L)$. The analytic localization and spectral arguments are proved in Section~\ref{sec:thm4}.
+
+\subsection*{Finite backbone--satellite certificates}
+To illustrate Lemma~\ref{lem:construction} concretely, \texttt{coulomb\_check.py} also certifies two finite planar alternating-line instances with backbone $\{1, \dots, b\}$ and half-degree prices (Table~\ref{tab:finite-lines}), each having exactly two complementary minimizers with strict priced gap exceeding $10^{-3}$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact-rational finite backbone--satellite certificates verified by \texttt{coulomb\_check.py}.}\label{tab:finite-lines}
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+Backbone $b$ & Satellite centers & Height $h$ & Minimizing counts & Certified priced gap lower bound \\
+\midrule
+$144$ & $48, 96$ & $7/5$ & $72, 74$ & $930\,710\,453\,767 / (75 \cdot 10^{13}) > 0.00124$ \\
+$256$ & $64, 128, 192$ & $27/20$ & $128, 131$ & $11\,341\,022\,220\,987 / (8 \cdot 10^{15}) > 0.00141$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each finite certificate, global sign reversal fixes the first satellite sign at $-1$, and the script enumerates the remaining satellite sign assignments. It lower-bounds the backbone excess in $F$ by retaining only internal backbone windows of lengths $r \in \{2, 3, 4\}$ (by~\eqref{eq:window-decomp}, all omitted windows are nonnegative), where a window of length $r$ with sign sum $v$ contributes $(v^2 - (r \bmod 2))/(r(r^2 - 1))$. For each backbone--satellite edge $(i, j)$, the excess $w_{ij}(s_i s_{\mathrm{sat}, j} + (-1)^i)$ uses the lower rational endpoint of $w_{ij}$ when its coefficient is nonnegative and the upper endpoint otherwise, while satellite--satellite terms are rational and exact. Scanning the backbone left to right by dynamic programming over the suffix of the last at most three backbone signs together with a boolean flag recording any departure from the reference word (initialized to true whenever the satellite signs differ from $(-1,\dots,-1)$) preserves the exact minimum; retaining only changed words and dividing by~$4$ gives the certified priced gap lower bounds in Table~\ref{tab:finite-lines}. A negative control ($b = 6$, centers $2, 4$, height $h = 100$) returns a negative lower bound, confirming that the verifier rejects uncertified geometries. These finite calculations play no role in the asymptotic proofs of Sections~\ref{sec:thm2}--\ref{sec:thm3}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+{\raggedright\raggedbottom
+\begin{thebibliography}{12}
+\setlength{\itemsep}{1.2pt plus 0.4pt}
+\interlinepenalty=10000
+\small
+
+\bibitem{DLN24}
+S.~Di~Marino, M.~Lewin, and L.~Nenna,
+\emph{Ground state energy is not always convex in the number of electrons},
+J. Phys. Chem. A \textbf{128} (2024), no.~49, 10697--10706, arXiv:2409.08632.
+\url{https://doi.org/10.1021/acs.jpca.4c06345}
+
+\bibitem{DLN25}
+S.~Di~Marino, M.~Lewin, and L.~Nenna,
+\emph{Grand-canonical optimal transport},
+Arch. Ration. Mech. Anal. \textbf{249} (2025), no.~1, Art.~12, arXiv:2201.06859v4.
+\url{https://doi.org/10.1007/s00205-024-02080-x}
+
+\bibitem{He26}
+Z.~He,
+\emph{Five-site Coulomb convexity and the minimal size of nonconvexity},
+Zenodo preprint, December~1, 2026.
+\url{https://doi.org/10.5281/zenodo.24701288}
+
+\bibitem{Lew18}
+M.~Lewin,
+\emph{Existence of Hartree--Fock excited states for atoms and molecules},
+Lett. Math. Phys. \textbf{108} (2018), no.~4, 985--1006, arXiv:1708.00287.
+\url{https://doi.org/10.1007/s11005-017-1019-y}
+
+\bibitem{Lew25}
+M.~Lewin,
+\emph{Some open mathematical problems concerning charged quantum particles},
+C. R. Physique \textbf{26} (2025), no.~G1, 369--380.
+\url{https://doi.org/10.5802/crphys.249}
+
+\bibitem{Lie83}
+E.~H.~Lieb,
+\emph{Density functionals for Coulomb systems},
+Int. J. Quantum Chem. \textbf{24} (1983), no.~3, 243--277.
+\url{https://doi.org/10.1002/qua.560240302}
+
+\bibitem{MGA26}
+M.~Mart\'inez~Gonz\'alez and P.~W.~Ayers,
+\emph{Counterexamples to the convexity of the energy for Coulomb particles},
+J. Phys. Chem. Lett. \textbf{17} (2026), no.~9, 2524--2529.
+\url{https://doi.org/10.1021/acs.jpclett.5c03648}
+
+\bibitem{Pal26}
+P.~Paliwal,
+\emph{Integer-charge electron-number convexity counterexamples},
+version v0.1.0-review, August~1, 2026, GitHub commit \texttt{6e73e1e7}.\\
+\url{https://github.com/betterclever/integer-charge-convexity/tree/6e73e1e76dc929ee550ebf3cdafb677b10bb0fe8}
+
+\bibitem{PY89}
+R.~G.~Parr and W.~Yang,
+\emph{Density-Functional Theory of Atoms and Molecules},
+Oxford University Press / Clarendon Press, New York and Oxford, 1989.
+
+\bibitem{PPLB82}
+J.~P.~Perdew, R.~G.~Parr, M.~Levy, and J.~L.~Balduz,~Jr.,
+\emph{Density-functional theory for fractional particle number: derivative discontinuities of the energy},
+Phys. Rev. Lett. \textbf{49} (1982), no.~23, 1691--1694.
+\url{https://doi.org/10.1103/PhysRevLett.49.1691}
+
+\bibitem{RS78}
+M.~Reed and B.~Simon,
+\emph{Methods of Modern Mathematical Physics, Vol.~IV: Analysis of Operators},
+Academic Press, New York, 1978.
+
+\bibitem{Sim84}
+B.~Simon,
+\emph{Fifteen problems in mathematical physics},
+in \emph{Perspectives in Mathematics: Anniversary of Oberwolfach 1984}
+(W.~J\"ager, J.~Moser, and R.~Remmert, eds.),
+Birkh\"auser, Basel, 1984, pp.~423--454.
+
+\end{thebibliography}
+}
+
+\end{document}
